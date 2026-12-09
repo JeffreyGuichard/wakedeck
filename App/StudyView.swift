@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Self-paced study session for one pack: Reveal the answer, Next records the
 /// card as studied and advances, Finish on the last card. The bookmark and
@@ -165,6 +166,7 @@ struct StudyView: View {
 
     private func advance(from item: StudyItem) {
         ProgressStore.shared.markStudied(packID: packID, itemID: item.id)
+        WidgetRefresh.reloadCard()
         if !isLastCard {
             index += 1
             ProgressStore.shared.setBookmark(packID: packID, itemID: order[index])

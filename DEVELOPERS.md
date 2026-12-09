@@ -135,9 +135,15 @@ per-instance widget configuration or a Today screen without discussing it.
 
 ### Known limitations / deliberate choices
 
-- **Widget refresh budget.** The current provider supplies one card and asks
-  for a reload at the next cadence boundary. iOS can defer that request,
-  leaving the current card visible across several intervals.
+- **Widget refresh budget.** Timelines are batched: `TimelineScheduler`
+  builds a "now" entry plus 12 future entries per timeline (≈1 hour at 5
+  minutes, half a day hourly, twelve midnights daily), and the next batch is
+  requested at the *penultimate* entry so one card buffers deferred reloads.
+  The app calls `WidgetRefresh.reloadCard()` on any change that affects the
+  card (config, cadence, level, known items, studying). Known gap: sub-hourly
+  slot math is wall-clock arithmetic, so during a fall-back repeated hour the
+  same slot (and card) covers both occurrences; calendar-anchored slot
+  identity (milestone 1's DST clause) is still open.
 - **"Known" state is global across packs** — marking an item known in Browse
   affects the daily rotation everywhere. Per-pack progress is a possible
   future change.
@@ -200,7 +206,14 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
    Identify a repeated hour by its start instant and skip nonexistent local
    times during daylight-saving changes. Preserve the selected pack rotation,
    level filter, unfamiliar-item preference, and all-known review fallback.
-2. **Give WidgetKit a batch of cards.** In `Widget/CardWidget.swift`, take
+2. **Give WidgetKit a batch of cards.** ✅ **Shipped** via
+   `Shared/TimelineScheduler.swift` + `CardProvider.buildTimeline()`:
+   now-entry + 12 future entries, reload requested at the penultimate entry,
+   late reloads resolve the slot containing the actual time, and
+   `WidgetRefresh.reloadCard()` fires on every settings/content change.
+   Remaining from this milestone: the DST-anchored slot identity from
+   milestone 1. Original plan text:
+   In `Widget/CardWidget.swift`, take
    one snapshot of the shared settings and eligible content. Return an entry
    for now and resolve each future entry using its own boundary date. Start
    with 12 future entries per timeline. At five minutes that covers about an

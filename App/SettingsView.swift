@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 struct SettingsView: View {
     @State private var level: Level = .beginner
@@ -41,10 +42,12 @@ struct SettingsView: View {
                     }
                     .onChange(of: level) { _, newValue in
                         ProgressStore.shared.level = newValue
+                        WidgetRefresh.reloadCard()
                     }
                     Toggle("Show pronunciation", isOn: $showsPronunciation)
                         .onChange(of: showsPronunciation) { _, newValue in
                             ProgressStore.shared.showsPronunciation = newValue
+                            WidgetRefresh.reloadCard()
                         }
                 }
 

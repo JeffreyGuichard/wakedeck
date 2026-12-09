@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Dedicated widget configuration screen: live preview + multi-select pack
 /// content + cadence. Replaces the old inline Settings pickers.
@@ -84,6 +85,7 @@ struct WidgetConfigView: View {
             cadence = option
             ProgressStore.shared.widgetCadence = option
             refreshPreview()
+            WidgetRefresh.reloadCard()
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
@@ -120,6 +122,7 @@ struct WidgetConfigView: View {
         ProgressStore.shared.widgetPackIDs =
             next.count == packs.count ? [] : Array(next)
         refreshPreview()
+        WidgetRefresh.reloadCard()
     }
 
     private func refreshPreview() {

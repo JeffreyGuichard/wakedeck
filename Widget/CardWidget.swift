@@ -12,7 +12,7 @@ struct CardEntry: TimelineEntry {
 /// the widget simply renders whatever the configuration says.
 struct CardWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "Card", provider: CardProvider()) { entry in
+        StaticConfiguration(kind: WidgetKind.card, provider: CardProvider()) { entry in
             CardEntryView(entry: entry)
         }
         .configurationDisplayName("WakeDeck Card")
@@ -27,30 +27,42 @@ struct CardProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (CardEntry) -> Void) {
-        completion(makeEntry())
+        completion(makeEntry(at: Date()))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<CardEntry>) -> Void) {
-        let entry = makeEntry()
-        // Ask for a reload at the next cadence boundary (midnight or hour).
-        let progress = ProgressStore.shared
-        let boundary = CardEngine.nextBoundary(
-            after: Date(),
-            cadence: progress.widgetCadence
-        )
-        completion(Timeline(entries: [entry], policy: .after(boundary)))
+        completion(buildTimeline())
     }
 
-    private func makeEntry() -> CardEntry {
+    /// Batched timeline: a "now" entry plus 12 pre-computed future entries
+    /// (see TimelineScheduler). WidgetKit renders each dated entry locally,
+    /// so fast cadences don't need a provider reload per slot. The next
+    /// batch is requested when the penultimate entry is due, keeping the
+    /// final entry as a buffer if iOS defers the reload.
+    private func buildTimeline() -> Timeline<CardEntry> {
+        let now = Date()
+        let cadence = ProgressStore.shared.widgetCadence
+
+        var entries = [makeEntry(at: now)]
+        let boundaries = TimelineScheduler.upcomingBoundaries(from: now, cadence: cadence)
+        entries.append(contentsOf: boundaries.map { makeEntry(at: $0) })
+
+        let policyDate = TimelineScheduler.reloadRequestDate(entryDates: entries.map(\.date))
+            ?? TimelineScheduler.endOfDay(from: now)
+        return Timeline(entries: entries, policy: .after(policyDate))
+    }
+
+    private func makeEntry(at date: Date) -> CardEntry {
         let progress = ProgressStore.shared
         let card = CardEngine.currentCard(
+            date: date,
             level: progress.level,
             knownIDs: progress.knownItemIDs,
             activePackIDs: progress.widgetActivePackIDs,
             cadence: progress.widgetCadence
         )
         return CardEntry(
-            date: Date(),
+            date: date,
             card: card,
             showsPronunciation: progress.showsPronunciation
         )

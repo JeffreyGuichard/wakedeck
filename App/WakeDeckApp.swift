@@ -5,7 +5,11 @@ struct WakeDeckApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .onAppear { ProgressStore.shared.registerVisit() }
+                .onAppear {
+                    ProgressStore.shared.registerVisit()
+                    // Refresh in case state changed while backgrounded.
+                    WidgetRefresh.reloadCard()
+                }
         }
     }
 }

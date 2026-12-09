@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 /// Pack detail: progress, study-order choice, Start/Continue, and the card
 /// list. Studying here is self-paced and independent of the widget rotation.
@@ -137,5 +138,7 @@ struct PackDetailView: View {
         }
         ProgressStore.shared.knownItemIDs = ids
         knownIDs = ids
+        // Known state feeds the widget's card pool.
+        WidgetRefresh.reloadCard()
     }
 }
