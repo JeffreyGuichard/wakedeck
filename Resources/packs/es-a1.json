@@ -1,0 +1,91 @@
+{
+  "pack": {
+    "id": "es-a1",
+    "title": "Spanish A1",
+    "subject": "language",
+    "language": "es",
+    "showsPronunciation": true
+  },
+  "items": [
+    {
+      "id": "es-a1-001",
+      "term": "hola",
+      "pronunciation": "[ˈola]",
+      "definition": "hello",
+      "level": 1,
+      "example": { "text": "¡Hola! ¿Cómo estás?", "translation": "Hello! How are you?" }
+    },
+    {
+      "id": "es-a1-002",
+      "term": "manzana",
+      "pronunciation": "[manˈθana]",
+      "definition": "apple",
+      "level": 1,
+      "example": { "text": "La manzana es roja.", "translation": "The apple is red." }
+    },
+    {
+      "id": "es-a1-003",
+      "term": "agua",
+      "pronunciation": "[ˈaɣwa]",
+      "definition": "water",
+      "level": 1,
+      "example": { "text": "Quiero un vaso de agua.", "translation": "I want a glass of water." }
+    },
+    {
+      "id": "es-a1-004",
+      "term": "pan",
+      "pronunciation": "[pan]",
+      "definition": "bread",
+      "level": 1,
+      "example": { "text": "El pan está fresco.", "translation": "The bread is fresh." }
+    },
+    {
+      "id": "es-a1-005",
+      "term": "casa",
+      "pronunciation": "[ˈkasa]",
+      "definition": "house; home",
+      "level": 1,
+      "example": { "text": "Mi casa es pequeña.", "translation": "My house is small." }
+    },
+    {
+      "id": "es-a1-006",
+      "term": "escuela",
+      "pronunciation": "[esˈkwela]",
+      "definition": "school",
+      "level": 1,
+      "example": { "text": "Los niños van a la escuela.", "translation": "The children go to school." }
+    },
+    {
+      "id": "es-a1-007",
+      "term": "amigo",
+      "pronunciation": "[aˈmiɣo]",
+      "definition": "friend",
+      "level": 1,
+      "example": { "text": "Él es mi mejor amigo.", "translation": "He is my best friend." }
+    },
+    {
+      "id": "es-a1-008",
+      "term": "tiempo",
+      "pronunciation": "[ˈtjempo]",
+      "definition": "time; weather",
+      "level": 2,
+      "example": { "text": "No tengo tiempo.", "translation": "I don't have time." }
+    },
+    {
+      "id": "es-a1-009",
+      "term": "libro",
+      "pronunciation": "[ˈliβɾo]",
+      "definition": "book",
+      "level": 1,
+      "example": { "text": "Leo un libro cada noche.", "translation": "I read a book every night." }
+    },
+    {
+      "id": "es-a1-010",
+      "term": "gracias",
+      "pronunciation": "[ˈɡɾaθjas]",
+      "definition": "thank you",
+      "level": 1,
+      "example": { "text": "Muchas gracias por todo.", "translation": "Thank you very much for everything." }
+    }
+  ]
+}

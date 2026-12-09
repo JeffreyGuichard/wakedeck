@@ -1,25 +1,23 @@
 import SwiftUI
 
 struct TodayView: View {
-    @State private var knownIDs: Set<String> = []
-    @State private var level: Level = .a1
-    @State private var word: VocabularyWord?
+    @State private var daily: DailyItemEngine.DailyItem?
     @State private var streak = 0
 
     var body: some View {
         NavigationStack {
             Group {
-                if let word {
-                    wordCard(word)
+                if let daily {
+                    itemCard(daily)
                 } else {
                     ContentUnavailableView(
-                        "No Words Yet",
+                        "Nothing to Study",
                         systemImage: "tray",
-                        description: Text("The vocabulary pack failed to load.")
+                        description: Text("Enable a study pack in Settings to get started.")
                     )
                 }
             }
-            .navigationTitle("Word of the Day")
+            .navigationTitle("Today")
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Label("\(streak)", systemImage: "flame.fill")
@@ -31,25 +29,35 @@ struct TodayView: View {
     }
 
     @ViewBuilder
-    private func wordCard(_ word: VocabularyWord) -> some View {
-        VStack(spacing: 24) {
-            Spacer()
+    private func itemCard(_ daily: DailyItemEngine.DailyItem) -> some View {
+        let item = daily.item
+        VStack(spacing: 20) {
+            Label(daily.pack.title, systemImage: daily.pack.subject.symbolName)
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .padding(.top)
 
-            Text(word.hangul)
-                .font(.system(size: 72, weight: .bold, design: .rounded))
+            Text(item.term)
+                .font(.system(size: 56, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.4)
+                .lineLimit(2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
 
-            if ProgressStore.shared.showsRomanization {
-                Text(word.romanization)
+            if let pronunciation = item.pronunciation, ProgressStore.shared.showsPronunciation {
+                Text(pronunciation)
                     .font(.title3)
                     .foregroundStyle(.secondary)
             }
 
-            Text(word.meaning)
+            Text(item.definition)
                 .font(.title2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal)
 
-            if let example = word.example {
+            if let example = item.example {
                 VStack(spacing: 6) {
-                    Text(example.hangul)
+                    Text(example.text)
                         .font(.title3)
                     Text(example.translation)
                         .font(.subheadline)
@@ -63,10 +71,10 @@ struct TodayView: View {
             Spacer()
 
             Button {
-                ProgressStore.shared.markKnown(word.id)
+                ProgressStore.shared.markKnown(item.id)
                 refresh()
             } {
-                Label("I know this word", systemImage: "checkmark.circle")
+                Label("I know this", systemImage: "checkmark.circle")
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.borderedProminent)
@@ -77,9 +85,11 @@ struct TodayView: View {
     }
 
     private func refresh() {
-        knownIDs = ProgressStore.shared.knownWordIDs
-        level = ProgressStore.shared.level
         streak = ProgressStore.shared.streakCount
-        word = DailyWordEngine.todayWord(level: level, knownIDs: knownIDs)
+        daily = DailyItemEngine.todayItem(
+            level: ProgressStore.shared.level,
+            knownIDs: ProgressStore.shared.knownItemIDs,
+            activePackIDs: ProgressStore.shared.effectiveActivePackIDs
+        )
     }
 }

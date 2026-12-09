@@ -1,18 +1,19 @@
 import Foundation
 
-/// Shared user progress, stored in an App Group so the app and the widget
-/// extension see the same data. Deliberately backend-free.
+/// Shared user progress and preferences, stored in an App Group so the app
+/// and the widget extension see the same data. Deliberately backend-free.
 final class ProgressStore {
     static let shared = ProgressStore()
 
-    static let appGroupID = "group.com.jeffreyguichard.hangul-lockscreen"
+    static let appGroupID = "group.com.jeffreyguichard.wakedeck"
 
     private let defaults: UserDefaults
 
     private enum Key {
-        static let knownWords = "knownWordIDs"
+        static let knownItems = "knownItemIDs"
         static let level = "currentLevel"
-        static let showsRomanization = "showsRomanization"
+        static let showsPronunciation = "showsPronunciation"
+        static let activePackIDs = "activePackIDs"
         static let streakCount = "streakCount"
         static let lastVisitDay = "lastVisitDay"
     }
@@ -21,35 +22,42 @@ final class ProgressStore {
         defaults = UserDefaults(suiteName: Self.appGroupID) ?? .standard
     }
 
-    // MARK: Known words
+    // MARK: Known items
 
-    var knownWordIDs: Set<String> {
-        get { Set(defaults.stringArray(forKey: Key.knownWords) ?? []) }
-        set { defaults.set(Array(newValue), forKey: Key.knownWords) }
+    var knownItemIDs: Set<String> {
+        get { Set(defaults.stringArray(forKey: Key.knownItems) ?? []) }
+        set { defaults.set(Array(newValue), forKey: Key.knownItems) }
     }
 
     func markKnown(_ id: String) {
-        var ids = knownWordIDs
+        var ids = knownItemIDs
         ids.insert(id)
-        knownWordIDs = ids
+        knownItemIDs = ids
+    }
+
+    // MARK: Packs
+
+    /// Selected pack ids. Empty means "all packs" (the default).
+    var activePackIDs: [String] {
+        get { defaults.stringArray(forKey: Key.activePackIDs) ?? [] }
+        set { defaults.set(newValue, forKey: Key.activePackIDs) }
+    }
+
+    var effectiveActivePackIDs: [String] {
+        let active = activePackIDs
+        return active.isEmpty ? PackStore.shared.packs.map(\.id) : active
     }
 
     // MARK: Preferences
 
     var level: Level {
-        get {
-            guard
-                let raw = defaults.string(forKey: Key.level),
-                let level = Level(rawValue: Int(raw) ?? 1)
-            else { return .a1 }
-            return level
-        }
-        set { defaults.set(String(newValue.rawValue), forKey: Key.level) }
+        get { Level(rawValue: defaults.integer(forKey: Key.level)) ?? .beginner }
+        set { defaults.set(newValue.rawValue, forKey: Key.level) }
     }
 
-    var showsRomanization: Bool {
-        get { defaults.object(forKey: Key.showsRomanization) as? Bool ?? true }
-        set { defaults.set(newValue, forKey: Key.showsRomanization) }
+    var showsPronunciation: Bool {
+        get { defaults.object(forKey: Key.showsPronunciation) as? Bool ?? true }
+        set { defaults.set(newValue, forKey: Key.showsPronunciation) }
     }
 
     // MARK: Streak

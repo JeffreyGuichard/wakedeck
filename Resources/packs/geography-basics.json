@@ -1,0 +1,91 @@
+{
+  "pack": {
+    "id": "geography-basics",
+    "title": "Geography Basics",
+    "subject": "geography",
+    "language": null,
+    "showsPronunciation": false
+  },
+  "items": [
+    {
+      "id": "geo-001",
+      "term": "Mount Everest",
+      "pronunciation": null,
+      "definition": "Highest mountain above sea level (8,849 m), on the Nepal–China border",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-002",
+      "term": "the Nile",
+      "pronunciation": null,
+      "definition": "Longest river in Africa (~6,650 km), flowing north to the Mediterranean",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-003",
+      "term": "the Amazon",
+      "pronunciation": null,
+      "definition": "Largest rainforest and by discharge the largest river in the world, in South America",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-004",
+      "term": "the Sahara",
+      "pronunciation": null,
+      "definition": "Largest hot desert in the world, covering most of North Africa",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-005",
+      "term": "the Pacific",
+      "pronunciation": null,
+      "definition": "Largest and deepest ocean, covering about a third of Earth's surface",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-006",
+      "term": "Japan",
+      "pronunciation": null,
+      "definition": "Island country in East Asia; capital is Tokyo",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-007",
+      "term": "Brazil",
+      "pronunciation": null,
+      "definition": "Largest country in South America; capital is Brasília",
+      "level": 1,
+      "example": null
+    },
+    {
+      "id": "geo-008",
+      "term": "the Alps",
+      "pronunciation": null,
+      "definition": "Mountain range spanning 8 European countries including Switzerland and France",
+      "level": 2,
+      "example": null
+    },
+    {
+      "id": "geo-009",
+      "term": "the Great Barrier Reef",
+      "pronunciation": null,
+      "definition": "World's largest coral reef system, off the coast of Queensland, Australia",
+      "level": 2,
+      "example": null
+    },
+    {
+      "id": "geo-010",
+      "term": "Antarctica",
+      "pronunciation": null,
+      "definition": "The southernmost continent; the driest, windiest, and coldest on Earth",
+      "level": 1,
+      "example": null
+    }
+  ]
+}

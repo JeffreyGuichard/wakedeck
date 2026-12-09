@@ -1,7 +1,7 @@
 import SwiftUI
 
 @main
-struct HangulLockscreenApp: App {
+struct WakeDeckApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
@@ -16,7 +16,7 @@ struct ContentView: View {
             TodayView()
                 .tabItem { Label("Today", systemImage: "sparkles") }
             BrowseView()
-                .tabItem { Label("Words", systemImage: "list.bullet") }
+                .tabItem { Label("Browse", systemImage: "square.grid.2x2") }
             SettingsView()
                 .tabItem { Label("Settings", systemImage: "gearshape") }
         }

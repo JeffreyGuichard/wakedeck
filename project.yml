@@ -1,4 +1,4 @@
-name: HangulLockscreen
+name: WakeDeck
 options:
   bundleIdPrefix: com.jeffreyguichard
   deploymentTarget:
@@ -11,7 +11,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     ENABLE_USER_SCRIPT_SANDBOXING: true
 targets:
-  HangulLockscreen:
+  WakeDeck:
     type: application
     platform: iOS
     sources:
@@ -21,14 +21,14 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Hangul Lockscreen
+        CFBundleDisplayName: WakeDeck
         UILaunchScreen: {}
         UIUserInterfaceStyle: Automatic
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.hangul-lockscreen
-        CODE_SIGN_ENTITLEMENTS: HangulLockscreen.entitlements
-  LockScreenWidget:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck
+        CODE_SIGN_ENTITLEMENTS: WakeDeck.entitlements
+  WakeDeckWidget:
     type: app-extension
     platform: iOS
     sources:
@@ -41,9 +41,9 @@ targets:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     dependencies:
-      - target: HangulLockscreen
+      - target: WakeDeck
         embed: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.hangul-lockscreen.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck.widget
         CODE_SIGN_ENTITLEMENTS: Widget.entitlements
