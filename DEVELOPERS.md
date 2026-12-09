@@ -136,24 +136,33 @@ companion. Don't re-add per-instance configuration without discussing it.
   future change.
 - `example.translation` is optional by design (see StudyPack.swift).
 
-## Feature plan — Tap to reveal on the Lock Screen
+## Feature plan — Timed rotation, Reveal, and Next on the Lock Screen
 
-**Status: planned.** Give learners a chance to recall a term, check the answer,
-and study another card during the same day. The first release targets the
-rectangular **Daily Word** Lock Screen widget on iOS 17+. The feature works
-offline with any bundled pack.
+**Status: planned.** Have a bite-sized lesson waiting when someone picks up
+their phone. Learners can read it at a glance, try to recall the meaning,
+or move on to another card. The first release targets the rectangular
+**Daily Word** Lock Screen widget on iOS 17+ and works offline.
 
 ### Learner experience
 
-Add a **Tap to reveal** toggle in Settings, off by default. When off, Daily
-Word shows the term and definition together. When on, start each local day
-with the item WakeDeck already selects for that day.
+Add two independent settings. **Rotate cards** offers **Daily** (default)
+and **Hourly**. Daily starts a new card at local midnight. Hourly also
+schedules a card at the start of each local hour. Picking up or unlocking
+the phone displays the current card. WidgetKit controls update timing.
+[Apple’s widget timeline guide](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date)
 
-| What the learner sees | Action | Result |
+**Tap to reveal** defaults to off and works with either interval.
+
+| Setting | When a card appears | When the learner taps |
 |---|---|---|
-| A term such as *hola* and a **Reveal** button | Recall the meaning and tap **Reveal** | Show *hola* and *hello* together on the widget. |
-| The revealed card and a **Next** button | Leave it there | The answer stays visible across widget refreshes for that card and day. |
-| The revealed card and a **Next** button | Tap **Next** | Switch to another eligible term with its definition hidden. Today and Daily Example follow the new item. |
+| Tap to reveal off | Show *hola* and *hello* together. Reading takes zero taps. | **Next** advances immediately to another term and its meaning. |
+| Tap to reveal on | Show *hola* and **Reveal**. | **Reveal** shows *hello* on the same card. **Next** then advances to a fresh prompt. |
+
+A revealed answer stays visible through refreshes until Next or the next
+scheduled card. Manual taps keep the clock schedule. For example, if Next
+advances from card A to B at 9:55, the 10:00 entry advances from B to C
+when there are at least three eligible cards. A quick second pickup before
+10:00 still shows B. Today and Daily Example follow the same card.
 
 Both actions operate in place after device authentication. A learner can
 read the prompt while the phone is locked. **I know this** in the app remains
@@ -162,29 +171,37 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
 
 ### Implementation milestones
 
-1. **Resolve the current card in shared code.** Extend
-   `Shared/DailyItemEngine.swift` so the first card comes from the existing
-   daily selection. For Next, walk the eligible items in today's pack in
-   bundled order from that starting card, wrapping after a full pass. Reuse
-   the level filter, preference for unfamiliar items, and all-known review
-   fallback. With one eligible item, show its revealed answer without Next.
-   With none, show the existing empty state.
-2. **Persist the mode and session.** Add the toggle in `App/SettingsView.swift`
-   and store it with the shared preferences in `Shared/ProgressStore.swift`.
-   Save one App Group session for all widget instances, identifying the full
-   local date, pack, current item, and whether the answer is revealed. Start a
-   fresh prompt on a new day, when the current item becomes ineligible, or
-   when the learner re-enables the mode. Disabling it returns to the daily
-   selection. Existing installs with no session or preference start in the
-   current term-and-definition view.
+1. **Resolve a card for any entry date.** Start at the existing daily pick
+   in `Shared/DailyItemEngine.swift`. Walk today's eligible pool in bundled
+   order from that item, wrapping after a full pass. Advance by one for each
+   scheduled boundary since the start of the local day and each accepted
+   Next tap that day. At midnight use the new day's pack and starting card.
+   Reuse the level filter, unfamiliar-item preference, and all-known review
+   fallback. A single eligible card supports Reveal with Next omitted. An
+   empty pool uses the existing empty state.
+2. **Persist settings and manual actions.** Add both controls in
+   `App/SettingsView.swift`. Store them and one session shared by all widget
+   instances via `Shared/ProgressStore.swift`. Track the manual advance count
+   for the current day and pool, and bind the revealed state to the current
+   slot and card. Switching Reveal changes the presentation of the current
+   item. Changing cadence or invalidating the pool starts a fresh session
+   at the applicable scheduled card. Missing preferences use Daily and Reveal
+   off, preserving existing progress.
 3. **Wire the widgets and app to the same item.** Add Reveal and Next buttons
    backed by App Intents in `Widget/DailyItemWidget.swift`. Keep the existing
    `StaticConfiguration` and widget kinds. Validate actions against the
-   session revision and expected phase so duplicate or delayed taps cannot
-   skip a card or reveal tomorrow’s answer. Persist the transition before
-   requesting timeline updates. Reload both widget kinds on item changes and
-   refresh `App/TodayView.swift` on foreground entry. Daily Example and the
-   Home Screen layouts display the current item in their existing formats.
+   slot, session revision, and expected phase so duplicate or delayed taps
+   cannot skip a card or reveal the next hour’s answer. Persist the transition
+   before requesting timeline updates. Reload both widget kinds on item changes and
+   refresh `App/TodayView.swift` on foreground entry and at scheduled
+   boundaries while visible. Daily Example and the Home Screen layouts display
+   the current item in their existing formats.
+4. **Schedule future entries in both widget timelines.** Build dated entries
+   from the same resolver through the end of the local day and request a new
+   timeline at midnight. Use calendar boundaries and identify each slot by
+   its start instant so repeated hours during daylight-saving changes are
+   distinct. Rebuild future entries after Next or a settings change. If iOS
+   defers a refresh, resolve the current slot when it resumes.
 
 ### Acceptance checks
 
@@ -196,15 +213,20 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
       eligible card appears once per pass. Compare item IDs in Today and
       both widget kinds after refresh. Verify that the known count and
       app-visit streak are unaffected by widget taps.
+- [ ] Exercise all four combinations of cadence and Reveal with a fixed
+      clock. Two reads in the same slot agree. Hourly advances at the hour,
+      Daily at midnight. Verify the 9:55 Next example, including a subsequent
+      refresh and an old Reveal tap delivered after 10:00.
 - [ ] Exercise duplicate taps, two widget instances, a widget process
-      restart, and a stale button from before local midnight. A revealed
-      answer survives a same-day reload. The next day starts on its own prompt.
+      restart, a deferred refresh, midnight, and both daylight-saving
+      transitions. A revealed answer survives a same-slot reload. A new slot
+      uses the selected answer visibility.
 - [ ] Change the active pack, lower the level, and mark the current item
       known in the app. Verify that each surface resolves an eligible item.
       Cover empty, single-item, and fully known pools in selection tests.
-- [ ] Check fresh install, upgrade with existing progress, and toggling the
-      mode off and back on. Build the app and embedded extension using the
-      developer build loop above.
+- [ ] Check fresh install, upgrade with existing progress, switching cadence
+      mid-hour, and toggling Reveal on the current item. Build the app and
+      embedded extension using the developer build loop above.
 
 ## Study packs (content)
 
