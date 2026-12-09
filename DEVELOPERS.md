@@ -267,7 +267,8 @@ be inexpensive one-time purchases with the same study and widget controls.
 ### App study and widget recall
 
 From Browse, open a pack to see its lessons, the next card, and progress such
-as “4 of 10 studied.” **Start** or **Continue** opens a card in authored order.
+as “4 of 10 studied.” **Start** opens the first card in the chosen study
+order. **Continue** resumes the current pass at its saved card.
 **Reveal** shows its answer. **Next** records that card as studied and moves
 on immediately. On the last card, **Finish** records it and offers review.
 Learners can stop after any card and resume later. The count measures
@@ -281,6 +282,22 @@ their existing rotation. Today and both widgets share one current item.
 Widget Reveal and Next operate on that item independently of each pack’s
 saved in-app lesson position.
 
+### Study order and shuffled review
+
+Offer **In order** and **Shuffle** when starting or replaying a pack or
+lesson. Default the first pass to authored order so a beginner can follow
+the Hangul progression. Remember the learner’s choice for the next pass.
+Shuffle deals each selected card once per pass. Starting another shuffled
+pass gives it a fresh order whenever at least two units can move.
+
+For vocabulary, each word is a unit. For a conversation, treat each complete
+exchange as a unit and keep its lines in speaking order. For example, a café
+review can present paying before ordering, while each question still precedes
+its reply. Authors can group dependent Hangul exercises the same way. Offer
+Shuffle only when the selected material contains at least two movable units.
+The widget and Today continue using their shared rotation while the learner
+reviews in Browse.
+
 ### Implementation and acceptance
 
 1. **Pilot the reader with existing data.** Add pack detail and study views
@@ -291,12 +308,19 @@ saved in-app lesson position.
    studied item IDs and a resume item ID per pack. Reveal alone leaves the
    bookmark on the current card. Count distinct completed cards so replaying
    a lesson preserves its completion count. On a content update, intersect
-   progress with current IDs and fall back to the first unfinished card if
-   the bookmark disappeared.
+   progress with current IDs. For a shuffled pass, generate a permutation of
+   units once using Swift’s shuffle, then save the resulting list of card IDs
+   with the bookmark. If a new draw exactly matches the previous pass for
+   that selection, swap two distinct units before saving. On resume, skip
+   removed IDs and resume at the next surviving card if the bookmarked card
+   disappeared. Finish the pass if none remain. Include newly added cards on
+   the next pass.
 3. **Author the Korean path.** Add optional ordered lessons referencing
    existing item IDs in `Shared/StudyPack.swift` and `tools/pack_tool.py`.
    Validate that each item in a sectioned pack belongs to one lesson and
-   every reference resolves. Keep the existing Korean pack and item IDs.
+   every reference resolves. Let authors mark a lesson as one ordered unit
+   for shuffle (for example, one dialogue per lesson). Other lessons allow
+   individual cards to move. Keep the existing Korean pack and item IDs.
    Have a fluent reviewer check readings, translations and conversational
    register, record sources in `Resources/CREDITS.md`, and run pack validation.
 4. **Verify both study speeds offline.** Start a lesson, reveal a card, quit,
@@ -304,6 +328,13 @@ saved in-app lesson position.
    check the bookmark and count after relaunch. Advance the widget and verify
    that returning to the lesson resumes at the saved card. Finish and revisit
    a pack, switch between two packs, and open a legacy pack without lessons.
+5. **Verify shuffle and resume.** Use a fixed random generator in tests to
+   exercise identical consecutive draws. With two or more movable units,
+   consecutive shuffled passes must differ and each must contain every
+   selected ID exactly once. Quit midway and verify the same current card
+   and remaining order after relaunch. Cover a single word, a single
+   dialogue, multiple dialogues, and a pack update during a pass. Replaying
+   cards must preserve the distinct studied count and the widget’s current card.
 
 ## Study packs (content)
 
