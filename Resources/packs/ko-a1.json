@@ -1,0 +1,121 @@
+{
+  "pack": {
+    "id": "ko-a1",
+    "title": "Korean A1",
+    "subject": "language",
+    "language": "ko",
+    "showsPronunciation": true
+  },
+  "items": [
+    {
+      "id": "ko-a1-001",
+      "term": "안녕하세요",
+      "pronunciation": "annyeonghaseyo",
+      "definition": "hello",
+      "level": 1,
+      "example": {
+        "text": "안녕하세요, 반갑습니다.",
+        "translation": "Hello, nice to meet you."
+      }
+    },
+    {
+      "id": "ko-a1-002",
+      "term": "사랑",
+      "pronunciation": "sarang",
+      "definition": "love",
+      "level": 1,
+      "example": {
+        "text": "사랑해요.",
+        "translation": "I love you."
+      }
+    },
+    {
+      "id": "ko-a1-003",
+      "term": "물",
+      "pronunciation": "mul",
+      "definition": "water",
+      "level": 1,
+      "example": {
+        "text": "물을 마세요.",
+        "translation": "Please drink water."
+      }
+    },
+    {
+      "id": "ko-a1-004",
+      "term": "밥",
+      "pronunciation": "bap",
+      "definition": "rice; meal",
+      "level": 1,
+      "example": {
+        "text": "밥 먹었어요?",
+        "translation": "Have you eaten?"
+      }
+    },
+    {
+      "id": "ko-a1-005",
+      "term": "친구",
+      "pronunciation": "chingu",
+      "definition": "friend",
+      "level": 1,
+      "example": {
+        "text": "그 친구는 누구예요?",
+        "translation": "Who is that friend?"
+      }
+    },
+    {
+      "id": "ko-a1-006",
+      "term": "학교",
+      "pronunciation": "hakgyo",
+      "definition": "school",
+      "level": 1,
+      "example": {
+        "text": "학교는 어때요?",
+        "translation": "How is school?"
+      }
+    },
+    {
+      "id": "ko-a1-007",
+      "term": "시간",
+      "pronunciation": "sigan",
+      "definition": "time",
+      "level": 1,
+      "example": {
+        "text": "시간이 있어요?",
+        "translation": "Do you have time?"
+      }
+    },
+    {
+      "id": "ko-a1-008",
+      "term": "사과",
+      "pronunciation": "sagwa",
+      "definition": "apple",
+      "level": 1,
+      "example": {
+        "text": "사과가 맛있어요.",
+        "translation": "The apple is delicious."
+      }
+    },
+    {
+      "id": "ko-a1-009",
+      "term": "감사합니다",
+      "pronunciation": "gamsahamnida",
+      "definition": "thank you (formal)",
+      "level": 1,
+      "example": {
+        "text": "도와주셔서 감사합니다.",
+        "translation": "Thank you for helping me."
+      }
+    },
+    {
+      "id": "ko-a1-010",
+      "term": "책",
+      "pronunciation": "chaek",
+      "definition": "book",
+      "level": 1,
+      "example": {
+        "text": "책을 읽어요.",
+        "translation": "I read a book."
+      }
+    }
+  ]
+}

@@ -8,81 +8,71 @@
   },
   "items": [
     {
-      "id": "anatomy-001",
+      "id": "anatomy-basics-001",
       "term": "heart",
-      "pronunciation": null,
       "definition": "Muscular organ that pumps blood through the body",
       "level": 1,
       "example": null
     },
     {
-      "id": "anatomy-002",
+      "id": "anatomy-basics-002",
       "term": "lungs",
-      "pronunciation": null,
       "definition": "Pair of organs used for breathing; exchange oxygen and carbon dioxide",
       "level": 1,
       "example": null
     },
     {
-      "id": "anatomy-003",
+      "id": "anatomy-basics-003",
       "term": "liver",
-      "pronunciation": null,
       "definition": "Large organ that filters blood, processes nutrients, and detoxifies",
       "level": 1,
       "example": null
     },
     {
-      "id": "anatomy-004",
+      "id": "anatomy-basics-004",
       "term": "brain",
-      "pronunciation": null,
       "definition": "Organ controlling thought, movement, and bodily functions",
       "level": 1,
       "example": null
     },
     {
-      "id": "anatomy-005",
+      "id": "anatomy-basics-005",
       "term": "kidneys",
-      "pronunciation": null,
       "definition": "Pair of organs that filter waste from blood to make urine",
       "level": 2,
       "example": null
     },
     {
-      "id": "anatomy-006",
+      "id": "anatomy-basics-006",
       "term": "stomach",
-      "pronunciation": null,
       "definition": "Muscular organ where food is digested with acid and enzymes",
       "level": 1,
       "example": null
     },
     {
-      "id": "anatomy-007",
+      "id": "anatomy-basics-007",
       "term": "spine",
-      "pronunciation": null,
       "definition": "Column of vertebrae supporting the body and protecting the spinal cord",
       "level": 2,
       "example": null
     },
     {
-      "id": "anatomy-008",
+      "id": "anatomy-basics-008",
       "term": "femur",
-      "pronunciation": null,
       "definition": "The long thigh bone; the strongest bone in the body",
       "level": 2,
       "example": null
     },
     {
-      "id": "anatomy-009",
+      "id": "anatomy-basics-009",
       "term": "diaphragm",
-      "pronunciation": null,
       "definition": "Dome-shaped muscle below the lungs that drives breathing",
       "level": 3,
       "example": null
     },
     {
-      "id": "anatomy-010",
+      "id": "anatomy-basics-010",
       "term": "trachea",
-      "pronunciation": null,
       "definition": "Windpipe; the tube connecting the larynx to the bronchi",
       "level": 3,
       "example": null

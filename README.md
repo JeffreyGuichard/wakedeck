@@ -44,9 +44,31 @@ Each pack is a JSON file with metadata and items:
 }
 ```
 
-Add a pack by dropping a JSON file into `Resources/packs/` and listing it in
-`manifest.json`. The engine is domain-neutral — a "term" can be a word, an
+Add a pack with the content tool (it creates the file and registers it in
+`manifest.json`). The engine is domain-neutral — a "term" can be a word, an
 organ, or a landmark.
+
+## Content Pipeline
+
+`tools/pack_tool.py` validates and manages study packs (stdlib Python only):
+
+```sh
+python3 tools/pack_tool.py validate   # schema, IDs, manifest consistency
+python3 tools/pack_tool.py stats      # item counts per pack/level
+python3 tools/pack_tool.py list       # list packs
+
+# Scaffold a new pack:
+python3 tools/pack_tool.py new chemistry-101 --title "Chemistry 101" --subject general
+
+# Append an item (JSON on stdin), then it re-validates automatically:
+echo '{"id":"es-a1-011","term":"camino","pronunciation":"[kaˈmino]",
+       "definition":"road; way","level":2}' | python3 tools/pack_tool.py add-item es-a1
+```
+
+Validation rules enforced: required fields and types, unique item ids prefixed
+with the pack id, levels 1–4, manifest/disk consistency, no placeholder
+content, and widget-friendly length warnings. A GitHub Action runs
+`validate` on every push that touches `Resources/packs/`.
 
 ## Building
 
