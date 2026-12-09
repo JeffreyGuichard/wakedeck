@@ -1,0 +1,122 @@
+[
+  {
+    "id": "w001",
+    "hangul": "사과",
+    "romanization": "sagwa",
+    "meaning": "apple",
+    "level": 1,
+    "example": { "hangul": "사과가 맛있어요.", "translation": "The apple is delicious." }
+  },
+  {
+    "id": "w002",
+    "hangul": "물",
+    "romanization": "mul",
+    "meaning": "water",
+    "level": 1,
+    "example": { "hangul": "물을 마세요.", "translation": "Please drink water." }
+  },
+  {
+    "id": "w003",
+    "hangul": "밥",
+    "romanization": "bap",
+    "meaning": "rice; meal",
+    "level": 1,
+    "example": { "hangul": "밥 먹었어요?", "translation": "Did you eat (the meal)?" }
+  },
+  {
+    "id": "w004",
+    "hangul": "집",
+    "romanization": "jip",
+    "meaning": "house; home",
+    "level": 1,
+    "example": { "hangul": "집에 갈 거예요.", "translation": "I'm going to go home." }
+  },
+  {
+    "id": "w005",
+    "hangul": "학교",
+    "romanization": "hakgyo",
+    "meaning": "school",
+    "level": 1,
+    "example": { "hangul": "학교는 뭐예요?", "translation": "What about school?" }
+  },
+  {
+    "id": "w006",
+    "hangul": "친구",
+    "romanization": "chingu",
+    "meaning": "friend",
+    "level": 1,
+    "example": { "hangul": "그 친구는 누구예요?", "translation": "Who is that friend?" }
+  },
+  {
+    "id": "w007",
+    "hangul": "사람",
+    "romanization": "saram",
+    "meaning": "person; people",
+    "level": 1,
+    "example": { "hangul": "사람이 많아요.", "translation": "There are a lot of people." }
+  },
+  {
+    "id": "w008",
+    "hangul": "시간",
+    "romanization": "sigan",
+    "meaning": "time",
+    "level": 1,
+    "example": { "hangul": "시간이 있어요?", "translation": "Do you have time?" }
+  },
+  {
+    "id": "w009",
+    "hangul": "책",
+    "romanization": "chaek",
+    "meaning": "book",
+    "level": 1,
+    "example": { "hangul": "책을 읽어요.", "translation": "I read a book." }
+  },
+  {
+    "id": "w010",
+    "hangul": "사랑",
+    "romanization": "sarang",
+    "meaning": "love",
+    "level": 1,
+    "example": { "hangul": "사랑해요.", "translation": "I love you." }
+  },
+  {
+    "id": "w011",
+    "hangul": "감사합니다",
+    "romanization": "gamsahamnida",
+    "meaning": "thank you (formal)",
+    "level": 1,
+    "example": { "hangul": "도와주셔서 감사합니다.", "translation": "Thank you for helping me." }
+  },
+  {
+    "id": "w012",
+    "hangul": "안녕하세요",
+    "romanization": "annyeonghaseyo",
+    "meaning": "hello",
+    "level": 1,
+    "example": { "hangul": "안녕하세요, 반갑습니다.", "translation": "Hello, nice to meet you." }
+  },
+  {
+    "id": "w013",
+    "hangul": "먹다",
+    "romanization": "meokda",
+    "meaning": "to eat",
+    "level": 2,
+    "example": { "hangul": "아침을 먹어요.", "translation": "I eat breakfast." }
+  },
+  {
+    "id": "w014",
+    "hangul": "가다",
+    "romanization": "gada",
+    "meaning": "to go",
+    "level": 2,
+    "example": { "hangul": "학교에 가요.", "translation": "I go to school." }
+  },
+  {
+    "id": "w015",
+    "hangul": "바쁘다",
+    "romanization": "bappeuda",
+    "meaning": "to be busy",
+    "level": 2,
+    "example": { "hangul": "오늘 너무 바빠요.", "translation": "I'm so busy today." }
+  }
+]
