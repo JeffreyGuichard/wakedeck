@@ -136,6 +136,76 @@ companion. Don't re-add per-instance configuration without discussing it.
   future change.
 - `example.translation` is optional by design (see StudyPack.swift).
 
+## Feature plan — Tap to reveal on the Lock Screen
+
+**Status: planned.** Give learners a chance to recall a term, check the answer,
+and study another card during the same day. The first release targets the
+rectangular **Daily Word** Lock Screen widget on iOS 17+. The feature works
+offline with any bundled pack.
+
+### Learner experience
+
+Add a **Tap to reveal** toggle in Settings, off by default. When off, Daily
+Word shows the term and definition together. When on, start each local day
+with the item WakeDeck already selects for that day.
+
+| What the learner sees | Action | Result |
+|---|---|---|
+| A term such as *hola* and a **Reveal** button | Recall the meaning and tap **Reveal** | Show *hola* and *hello* together on the widget. |
+| The revealed card and a **Next** button | Leave it there | The answer stays visible across widget refreshes for that card and day. |
+| The revealed card and a **Next** button | Tap **Next** | Switch to another eligible term with its definition hidden. Today and Daily Example follow the new item. |
+
+Both actions operate in place after device authentication. A learner can
+read the prompt while the phone is locked. **I know this** in the app remains
+the explicit way to mark a card known. Reveal and Next only change the study
+session. [Apple’s interactive widget guide](https://developer.apple.com/documentation/widgetkit/adding-interactivity-to-widgets-and-live-activities)
+
+### Implementation milestones
+
+1. **Resolve the current card in shared code.** Extend
+   `Shared/DailyItemEngine.swift` so the first card comes from the existing
+   daily selection. For Next, walk the eligible items in today's pack in
+   bundled order from that starting card, wrapping after a full pass. Reuse
+   the level filter, preference for unfamiliar items, and all-known review
+   fallback. With one eligible item, show its revealed answer without Next.
+   With none, show the existing empty state.
+2. **Persist the mode and session.** Add the toggle in `App/SettingsView.swift`
+   and store it with the shared preferences in `Shared/ProgressStore.swift`.
+   Save one App Group session for all widget instances, identifying the full
+   local date, pack, current item, and whether the answer is revealed. Start a
+   fresh prompt on a new day, when the current item becomes ineligible, or
+   when the learner re-enables the mode. Disabling it returns to the daily
+   selection. Existing installs with no session or preference start in the
+   current term-and-definition view.
+3. **Wire the widgets and app to the same item.** Add Reveal and Next buttons
+   backed by App Intents in `Widget/DailyItemWidget.swift`. Keep the existing
+   `StaticConfiguration` and widget kinds. Validate actions against the
+   session revision and expected phase so duplicate or delayed taps cannot
+   skip a card or reveal tomorrow’s answer. Persist the transition before
+   requesting timeline updates. Reload both widget kinds on item changes and
+   refresh `App/TodayView.swift` on foreground entry. Daily Example and the
+   Home Screen layouts display the current item in their existing formats.
+
+### Acceptance checks
+
+- [ ] On a real iPhone, add Daily Word and Daily Example side by side. Read
+      the prompt while locked, authenticate, and reveal the answer without
+      opening the app. Check that VoiceOver announces the definition only
+      after Reveal on Daily Word and that the button fits with a long term.
+- [ ] With airplane mode enabled, tap Next through a small pack. Each
+      eligible card appears once per pass. Compare item IDs in Today and
+      both widget kinds after refresh. Verify that the known count and
+      app-visit streak are unaffected by widget taps.
+- [ ] Exercise duplicate taps, two widget instances, a widget process
+      restart, and a stale button from before local midnight. A revealed
+      answer survives a same-day reload. The next day starts on its own prompt.
+- [ ] Change the active pack, lower the level, and mark the current item
+      known in the app. Verify that each surface resolves an eligible item.
+      Cover empty, single-item, and fully known pools in selection tests.
+- [ ] Check fresh install, upgrade with existing progress, and toggling the
+      mode off and back on. Build the app and embedded extension using the
+      developer build loop above.
+
 ## Study packs (content)
 
 Schema and rules are enforced by `tools/pack_tool.py`; see its `--help` and
@@ -202,7 +272,8 @@ xcrun simctl uninstall $UDID com.jeffreyguichard.wakedeck
 5. **Three similar WidgetKit configuration APIs** — `StaticConfiguration`
    (no config), `IntentConfiguration` (old Intents framework, `INIntent`),
    `AppIntentConfiguration` (App Intents, `WidgetConfigurationIntent`).
-   Only the last accepts App Intents. We currently use `StaticConfiguration`.
+   We use `StaticConfiguration`. Its buttons can run App Intents independently
+   of how the widget is configured.
 6. **`print()` is invisible in simulator logs** — use `NSLog`.
 7. **Xcode license** — a fresh Xcode install blocks `/usr/bin/git` until
    `sudo xcodebuild -license accept`. Workaround:
