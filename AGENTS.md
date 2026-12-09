@@ -33,9 +33,10 @@ domains like anatomy/geography).
    other paid apps. New datasets must be recorded in `Resources/CREDITS.md`
    with their license before use.
 6. **One widget, globally configured.** The product is a single
-   "WakeDeck Card" widget whose content (pack or enabled-pack rotation) and
-   cadence (Daily/Hourly) are set in the app's Settings — not per widget
-   instance. A per-widget App Intents picker and the old "Today" tab/Daily
+   "WakeDeck Card" widget whose content (pack or all-pack rotation) and
+   cadence (Daily/Hourly) are set on the dedicated Widget config screen
+   (`App/WidgetConfigView.swift`, Settings → Widget) — not per widget
+   instance. The old Study Packs toggles were removed with it. A per-widget App Intents picker and the old "Today" tab/Daily
    Word+Example widget pair were both built and deliberately removed. Don't
    re-add per-instance widget configuration or a Today screen without
    explicit discussion with the maintainer.
@@ -149,8 +150,9 @@ CI: `.github/workflows/validate.yml` runs validate+stats on changes to
   Next/Finish, per-pack bookmarks, studied counts, in-order/shuffle passes
   (21+ tests in WakeDeckTests).
 - Single configurable widget shipped: `CardEngine` (Daily/Hourly cadence,
-  pack or rotation content), configured in Settings; Today tab and the
-  Daily Word/Example widget pair removed (30 tests total).
+  pack or rotation content), configured on the dedicated Widget screen with
+  live preview (`App/WidgetConfigView.swift`); Today tab, the Daily Word/
+  Example widget pair, and the Settings pack toggles removed (30 tests total).
 - Not yet done: widget Reveal/Next buttons (plan: "Timed rotation" doc),
   Korean path content/lessons, daily local notification, onboarding, audio
   pronunciation, App Store assets/name, Android.

@@ -113,10 +113,15 @@ Key files:
 ### Widgets
 
 `Widget/CardWidget.swift` defines a **single widget kind** (`"Card"`, display
-name "WakeDeck Card"). It is configured **globally in the app's Settings**
-(ProgressStore `widgetPackID` / `widgetCadence`), not per widget instance:
+name "WakeDeck Card"). It is configured **globally in the app** on the
+dedicated `App/WidgetConfigView.swift` screen (Settings → Widget), backed by
+ProgressStore `widgetPackID` / `widgetCadence` — not per widget instance.
+The old Study Packs enable/disable toggles were removed with this screen:
+rotation means all packs. `WidgetPreviewCard` in the app mirrors the
+widget's small layout for the live preview (deliberate duplication; keep the
+two in sync):
 
-- Content: a specific pack, or rotation across the enabled packs
+- Content: a specific pack, or rotation across all packs
 - Cadence: Daily (midnight boundaries) or Hourly (hour boundaries)
 
 The provider uses plain `StaticConfiguration` + `TimelineProvider` with a
