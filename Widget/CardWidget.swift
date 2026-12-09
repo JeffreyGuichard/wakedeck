@@ -157,13 +157,15 @@ struct CardEntryView: View {
     @ViewBuilder
     private func rectLayout(_ card: CardEngine.Card) -> some View {
         VStack(alignment: .leading, spacing: 2) {
+            // Fill the slot: the system pads the widget for us, so lead
+            // with a larger term and a readable definition line.
             Text(card.item.term)
-                .font(.system(.headline, design: .rounded).weight(.bold))
+                .font(.system(.title2, design: .rounded).weight(.bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.75)
+                .minimumScaleFactor(0.6)
             if answerVisible {
                 Text(card.item.definition)
-                    .font(.caption)
+                    .font(.subheadline)
                     .lineLimit(1)
             }
             actionButtons(compact: true)
