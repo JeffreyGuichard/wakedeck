@@ -13,7 +13,9 @@ study sessions with Reveal/Next, bookmarks, and an in-order or shuffled
 review) and **Settings**. One widget — **WakeDeck Card** — is configured on a
 dedicated Widget screen (Settings → Widget) with a live preview: select any
 combination of packs (the card rotates through them), and choose a cadence
-from **Daily, Hourly, or every 5/10/15/30 minutes**. The widget shows that card on your
+from **Daily, Hourly, or every 5/10/15/30 minutes**. The widget supports
+**Reveal** and **Next** buttons — optionally hide the answer first
+(Tap to reveal) and check yourself at a glance. The widget shows that card on your
 lock screen or home screen. All four packs ship with the app and work
 offline on first launch. The store and the features below are planned.
 

@@ -6,6 +6,7 @@ import WidgetKit
 struct WidgetConfigView: View {
     @State private var selectedPackIDs: Set<String> = []
     @State private var cadence: Cadence = .daily
+    @State private var revealsEnabled = false
     @State private var previewCard: CardEngine.Card?
     @State private var showsPronunciation = true
 
@@ -41,12 +42,25 @@ struct WidgetConfigView: View {
             } footer: {
                 Text("iOS decides when widgets actually refresh and may defer frequent updates to save battery — fast cadences are best-effort.")
             }
+
+            Section {
+                Toggle("Tap to reveal", isOn: $revealsEnabled)
+            } header: {
+                Text("Interaction")
+            } footer: {
+                Text("Show the term first and tap Reveal on the widget to check yourself. Next always moves to the next card.")
+            }
         }
         .navigationTitle("Widget")
+        .onChange(of: revealsEnabled) { _, newValue in
+            ProgressStore.shared.revealsEnabled = newValue
+            WidgetRefresh.reloadCard()
+        }
         .onAppear {
             let progress = ProgressStore.shared
             selectedPackIDs = Set(progress.widgetActivePackIDs)
             cadence = progress.widgetCadence
+            revealsEnabled = progress.revealsEnabled
             showsPronunciation = progress.showsPronunciation
             refreshPreview()
         }

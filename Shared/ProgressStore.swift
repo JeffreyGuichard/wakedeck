@@ -16,6 +16,11 @@ final class ProgressStore {
         static let activePackIDs = "activePackIDs"
         static let widgetPackIDs = "widgetPackIDs"
         static let widgetCadence = "widgetCadence"
+        static let revealsEnabled = "revealsEnabled"
+        static let manualAdvanceDay = "manualAdvanceDay"
+        static let manualAdvanceCount = "manualAdvanceCount"
+        static let revealedSlot = "revealedSlot"
+        static let revealedCardID = "revealedCardID"
         static let streakCount = "streakCount"
         static let lastVisitDay = "lastVisitDay"
         static let packProgress = "packProgress"
@@ -78,6 +83,44 @@ final class ProgressStore {
         guard !widgetPackIDs.isEmpty else { return all }
         let valid = widgetPackIDs.filter { all.contains($0) }
         return valid.isEmpty ? all : valid
+    }
+
+    // MARK: Widget study session (Reveal / Next)
+
+    /// Tap-to-reveal setting. Default off: term and meaning show together.
+    var revealsEnabled: Bool {
+        get { defaults.object(forKey: Key.revealsEnabled) as? Bool ?? false }
+        set { defaults.set(newValue, forKey: Key.revealsEnabled) }
+    }
+
+    /// Manual advance count for Next taps, scoped to a day. A new day
+    /// starts over at zero.
+    func currentManualAdvance(day: Int) -> Int {
+        defaults.integer(forKey: Key.manualAdvanceDay) == day
+            ? defaults.integer(forKey: Key.manualAdvanceCount)
+            : 0
+    }
+
+    /// Record a Next tap: advance within today's pool and clear any
+    /// revealed answer (the new card starts hidden).
+    func registerNext(day: Int) {
+        let count = currentManualAdvance(day: day) + 1
+        defaults.set(count, forKey: Key.manualAdvanceCount)
+        defaults.set(day, forKey: Key.manualAdvanceDay)
+        defaults.removeObject(forKey: Key.revealedSlot)
+        defaults.removeObject(forKey: Key.revealedCardID)
+    }
+
+    /// Bind the revealed answer to the current slot and card: it stays
+    /// visible through refreshes, but a new slot or card hides it again.
+    func reveal(cardID: String, slot: Int) {
+        defaults.set(slot, forKey: Key.revealedSlot)
+        defaults.set(cardID, forKey: Key.revealedCardID)
+    }
+
+    func isRevealed(cardID: String, slot: Int) -> Bool {
+        defaults.object(forKey: Key.revealedSlot) as? Int == slot
+            && defaults.string(forKey: Key.revealedCardID) == cardID
     }
 
     // MARK: Preferences

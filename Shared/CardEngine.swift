@@ -75,12 +75,16 @@ enum CardEngine {
         let item: StudyItem
     }
 
+    /// - Parameter manualAdvance: extra positions to walk forward from the
+    ///   scheduled pick (Next taps). Walks the eligible pool in bundled
+    ///   order and wraps after a full pass.
     static func currentCard(
         date: Date = Date(),
         level: Level,
         knownIDs: Set<String> = [],
         activePackIDs: [String] = [],
-        cadence: Cadence
+        cadence: Cadence,
+        manualAdvance: Int = 0
     ) -> Card? {
         let slot = slotIndex(for: date, cadence: cadence)
 
@@ -99,7 +103,15 @@ enum CardEngine {
         let unknown = all.filter { !knownIDs.contains($0.id) }
         let pool = unknown.isEmpty ? all : unknown
 
-        return Card(pack: pack, item: pool[pickIndex(pool: pool, slot: slot)])
+        let base = pool[pickIndex(pool: pool, slot: slot)]
+        guard manualAdvance != 0,
+              let baseIndex = pool.firstIndex(where: { $0.id == base.id })
+        else {
+            return Card(pack: pack, item: base)
+        }
+        let count = pool.count
+        let offset = ((manualAdvance % count) + count) % count
+        return Card(pack: pack, item: pool[(baseIndex + offset) % count])
     }
 
     /// Monotonic slot index: changes at the cadence boundary and resets

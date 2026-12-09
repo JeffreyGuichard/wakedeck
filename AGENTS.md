@@ -153,8 +153,12 @@ CI: `.github/workflows/validate.yml` runs validate+stats on changes to
   cadences, multi-select pack rotation), configured on the dedicated Widget
   screen with live preview (`App/WidgetConfigView.swift`); Today tab, the
   Daily Word/Example widget pair, and the Settings pack toggles removed
-  (42 tests total). Widget timelines are BATCHED (TimelineScheduler +
+  (48 tests total). Widget timelines are BATCHED (TimelineScheduler +
   WidgetRefresh.reloadCard()) so fast cadences don't hammer the provider.
+- Widget Reveal/Next shipped: App Intent buttons (Shared/WidgetIntents.swift),
+  tap-to-reveal setting, day-scoped manual advance walking the eligible pool
+  in bundled order, reveal bound to slot+card. Real-device acceptance checks
+  (VoiceOver, DST, fixed-clock matrix) still pending.
 - Not yet done: widget Reveal/Next buttons (plan: "Timed rotation" doc),
   Korean path content/lessons, daily local notification, onboarding, audio
   pronunciation, App Store assets/name, Android.

@@ -5,6 +5,11 @@ struct CardEntry: TimelineEntry {
     let date: Date
     let card: CardEngine.Card?
     let showsPronunciation: Bool
+    /// Tap-to-reveal is on for this card.
+    let revealsEnabled: Bool
+    /// The answer for THIS entry's card+slot has been revealed (hides
+    /// automatically on a new slot or after Next).
+    let revealed: Bool
 }
 
 /// The one and only widget. Its content and cadence are configured globally
@@ -23,7 +28,8 @@ struct CardWidget: Widget {
 
 struct CardProvider: TimelineProvider {
     func placeholder(in context: Context) -> CardEntry {
-        CardEntry(date: Date(), card: nil, showsPronunciation: true)
+        CardEntry(date: Date(), card: nil, showsPronunciation: true,
+                  revealsEnabled: false, revealed: false)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (CardEntry) -> Void) {
@@ -54,17 +60,33 @@ struct CardProvider: TimelineProvider {
 
     private func makeEntry(at date: Date) -> CardEntry {
         let progress = ProgressStore.shared
+        let cadence = progress.widgetCadence
+        let slot = CardEngine.slotIndex(for: date, cadence: cadence)
+
+        // Manual Next taps apply within their own day; future-day entries
+        // (daily batches cross midnight) start fresh.
+        let today = CardEngine.dayIndex(for: Date())
+        let entryDay = CardEngine.dayIndex(for: date)
+        let advance = entryDay == today
+            ? progress.currentManualAdvance(day: today)
+            : 0
+
         let card = CardEngine.currentCard(
             date: date,
             level: progress.level,
             knownIDs: progress.knownItemIDs,
             activePackIDs: progress.widgetActivePackIDs,
-            cadence: progress.widgetCadence
+            cadence: cadence,
+            manualAdvance: advance
         )
+        let revealed = card.map { progress.isRevealed(cardID: $0.item.id, slot: slot) } ?? false
+
         return CardEntry(
             date: date,
             card: card,
-            showsPronunciation: progress.showsPronunciation
+            showsPronunciation: progress.showsPronunciation,
+            revealsEnabled: progress.revealsEnabled,
+            revealed: revealed
         )
     }
 }
@@ -73,21 +95,17 @@ struct CardEntryView: View {
     @Environment(\.widgetFamily) private var family
     let entry: CardEntry
 
+    /// True when the meaning should be visible on this entry.
+    private var answerVisible: Bool {
+        !entry.revealsEnabled || entry.revealed
+    }
+
     var body: some View {
         Group {
             if let card = entry.card {
                 switch family {
                 case .accessoryRectangular:
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(card.item.term)
-                            .font(.system(.headline, design: .rounded).weight(.bold))
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.7)
-                        Text(card.item.definition)
-                            .font(.caption)
-                            .lineLimit(2)
-                    }
-                    .widgetAccentable()
+                    rectLayout(card)
                 case .systemSmall:
                     smallLayout(card)
                 default:
@@ -104,61 +122,113 @@ struct CardEntryView: View {
         .widgetURL(URL(string: "wakedeck://study"))
     }
 
+    // MARK: Actions
+
+    @ViewBuilder
+    private func actionButtons(compact: Bool) -> some View {
+        HStack(spacing: 8) {
+            if entry.revealsEnabled && !entry.revealed {
+                Button(intent: RevealCardIntent()) {
+                    Text("Reveal")
+                        .font(compact ? .caption2 : .caption.weight(.medium))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(compact ? .mini : .small)
+            }
+            Button(intent: AdvanceCardIntent()) {
+                Text("Next")
+                    .font(compact ? .caption2 : .caption.weight(.medium))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(compact ? .mini : .small)
+        }
+    }
+
+    @ViewBuilder
+    private func rectLayout(_ card: CardEngine.Card) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            Text(card.item.term)
+                .font(.system(.headline, design: .rounded).weight(.bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            if answerVisible {
+                Text(card.item.definition)
+                    .font(.caption)
+                    .lineLimit(2)
+            }
+            actionButtons(compact: true)
+        }
+        .widgetAccentable()
+    }
+
     @ViewBuilder
     private func smallLayout(_ card: CardEngine.Card) -> some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 6) {
             Label(card.pack.title, systemImage: card.pack.subject.symbolName)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             Text(card.item.term)
-                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .font(.system(size: 30, weight: .bold, design: .rounded))
                 .minimumScaleFactor(0.4)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
-            if let pronunciation = card.item.pronunciation, entry.showsPronunciation {
-                Text(pronunciation)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
+            if answerVisible {
+                if let pronunciation = card.item.pronunciation, entry.showsPronunciation {
+                    Text(pronunciation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+                Text(card.item.definition)
+                    .font(.footnote.weight(.medium))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
             }
             Spacer(minLength: 0)
-            Text(card.item.definition)
-                .font(.footnote.weight(.medium))
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
+            actionButtons(compact: false)
         }
     }
 
     @ViewBuilder
     private func mediumLayout(_ card: CardEngine.Card) -> some View {
-        HStack(spacing: 16) {
-            VStack(alignment: .leading, spacing: 6) {
-                Label(card.pack.title, systemImage: card.pack.subject.symbolName)
-                    .font(.caption2)
-                    .foregroundStyle(.secondary)
-                Text(card.item.term)
-                    .font(.system(size: 34, weight: .bold, design: .rounded))
-                    .minimumScaleFactor(0.4)
-                    .lineLimit(2)
-                if let pronunciation = card.item.pronunciation, entry.showsPronunciation {
-                    Text(pronunciation)
-                        .font(.footnote)
+        VStack(spacing: 8) {
+            HStack(spacing: 16) {
+                VStack(alignment: .leading, spacing: 6) {
+                    Label(card.pack.title, systemImage: card.pack.subject.symbolName)
+                        .font(.caption2)
                         .foregroundStyle(.secondary)
-                        .lineLimit(1)
-                }
-            }
-            Divider()
-            VStack(alignment: .leading, spacing: 6) {
-                Text(card.item.definition)
-                    .font(.body.weight(.semibold))
-                if let example = card.item.example {
-                    Text(example.text)
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                    Text(card.item.term)
+                        .font(.system(size: 32, weight: .bold, design: .rounded))
+                        .minimumScaleFactor(0.4)
                         .lineLimit(2)
                 }
+                Divider()
+                VStack(alignment: .leading, spacing: 6) {
+                    if answerVisible {
+                        if let pronunciation = card.item.pronunciation, entry.showsPronunciation {
+                            Text(pronunciation)
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
+                        Text(card.item.definition)
+                            .font(.body.weight(.semibold))
+                        if let example = card.item.example {
+                            Text(example.text)
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(2)
+                        }
+                    } else {
+                        Text("Tap Reveal when you've recalled the meaning")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
+            actionButtons(compact: false)
+                .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 }
@@ -166,5 +236,6 @@ struct CardEntryView: View {
 #Preview("Card — Small", as: .systemSmall) {
     CardWidget()
 } timeline: {
-    CardEntry(date: .now, card: nil, showsPronunciation: true)
+    CardEntry(date: .now, card: nil, showsPronunciation: true,
+              revealsEnabled: false, revealed: false)
 }

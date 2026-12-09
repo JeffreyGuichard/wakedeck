@@ -223,7 +223,19 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
    slot that contains the actual time. After a cadence, pack, level, known
    item, or pronunciation change, persist the choice and request a new
    timeline for the `Card` kind so the next batch uses the updated settings.
-3. **Add Reveal and Next to the scheduled cards.** Put the Reveal setting on
+3. **Add Reveal and Next to the scheduled cards.** ✅ **Shipped.**
+   `Shared/WidgetIntents.swift` provides `RevealCardIntent` and
+   `AdvanceCardIntent` (App Intents buttons on the existing
+   `StaticConfiguration`); session state lives in `ProgressStore`
+   (`revealsEnabled`, day-scoped manual advance count, reveal bound to
+   slot+card). `CardEngine.currentCard(manualAdvance:)` walks the eligible
+   pool in bundled order with wrap-around; future-day timeline entries reset
+   the advance. The Reveal toggle is on the Widget config screen
+   (Interaction section). Not yet validated: the full acceptance checklist
+   below (fixed-clock cadence matrix, lock-screen VoiceOver, DST) — needs a
+   real device pass.
+   Original plan text:
+   Put the Reveal setting on
    the Widget configuration screen and store the shared session in
    `ProgressStore`. Use App Intent buttons with the existing
    `StaticConfiguration`. Bind Reveal to the current slot and card. Keep a
