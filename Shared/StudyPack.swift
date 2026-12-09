@@ -65,8 +65,10 @@ struct StudyPack: Codable, Identifiable, Hashable {
 /// `term` is Hangul, a Spanish word, "femur", or the Amazon.
 struct StudyItem: Codable, Identifiable, Hashable {
     struct Example: Codable, Hashable {
-        let text: String        // sentence using the term (language packs)
-        let translation: String // English gloss (language packs)
+        let text: String        // sentence using the term
+        /// English gloss for language packs; omitted for English-language
+        /// knowledge packs (anatomy, geography, ...).
+        let translation: String?
     }
 
     let id: String

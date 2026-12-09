@@ -188,9 +188,11 @@ struct ItemEntryView: View {
                         Text(example.text)
                             .font(.system(.callout, design: .rounded).weight(.medium))
                             .lineLimit(2)
-                        Text(example.translation)
-                            .font(.caption2)
-                            .lineLimit(1)
+                        if let translation = example.translation {
+                            Text(translation)
+                                .font(.caption2)
+                                .lineLimit(1)
+                        }
                     } else {
                         Text(daily.item.term)
                             .font(.system(.callout, design: .rounded).weight(.medium))
@@ -224,11 +226,13 @@ struct ItemEntryView: View {
                     .lineLimit(4)
                     .multilineTextAlignment(.center)
                 Spacer(minLength: 0)
-                Text(example.translation)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                if let translation = example.translation {
+                    Text(translation)
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                }
             } else {
                 Spacer()
                 Text(daily.item.term)
@@ -255,10 +259,12 @@ struct ItemEntryView: View {
                     .font(.title3.weight(.semibold))
                     .lineLimit(3)
                 Spacer(minLength: 0)
-                Text(example.translation)
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(2)
+                if let translation = example.translation {
+                    Text(translation)
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(2)
+                }
             } else {
                 Text(daily.item.term)
                     .font(.title3.weight(.semibold))

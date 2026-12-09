@@ -59,9 +59,11 @@ struct TodayView: View {
                 VStack(spacing: 6) {
                     Text(example.text)
                         .font(.title3)
-                    Text(example.translation)
-                        .font(.subheadline)
-                        .foregroundStyle(.secondary)
+                    if let translation = example.translation {
+                        Text(translation)
+                            .font(.subheadline)
+                            .foregroundStyle(.secondary)
+                    }
                 }
                 .padding()
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 16))

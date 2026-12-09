@@ -12,70 +12,90 @@
       "term": "Mount Everest",
       "definition": "Highest mountain above sea level (8,849 m), on the Nepal–China border",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "Everest grows a few millimeters taller each year due to tectonic uplift."
+      }
     },
     {
       "id": "geography-basics-002",
       "term": "the Nile",
       "definition": "Longest river in Africa (~6,650 km), flowing north to the Mediterranean",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The Nile flows through eleven countries before reaching the Mediterranean."
+      }
     },
     {
       "id": "geography-basics-003",
       "term": "the Amazon",
       "definition": "Largest rainforest and by discharge the largest river in the world, in South America",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The Amazon rainforest spans nine countries in South America."
+      }
     },
     {
       "id": "geography-basics-004",
       "term": "the Sahara",
       "definition": "Largest hot desert in the world, covering most of North Africa",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The Sahara is roughly as large as the entire United States."
+      }
     },
     {
       "id": "geography-basics-005",
       "term": "the Pacific",
       "definition": "Largest and deepest ocean, covering about a third of Earth's surface",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The Pacific Ocean is larger than all of Earth's land area combined."
+      }
     },
     {
       "id": "geography-basics-006",
       "term": "Japan",
       "definition": "Island country in East Asia; capital is Tokyo",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "Japan is made up of more than 6,800 islands."
+      }
     },
     {
       "id": "geography-basics-007",
       "term": "Brazil",
       "definition": "Largest country in South America; capital is Brasília",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "Brazil is the only South American country where Portuguese is spoken."
+      }
     },
     {
       "id": "geography-basics-008",
       "term": "the Alps",
       "definition": "Mountain range spanning 8 European countries including Switzerland and France",
       "level": 2,
-      "example": null
+      "example": {
+        "text": "Mont Blanc, in the Alps, is the highest peak in Europe."
+      }
     },
     {
       "id": "geography-basics-009",
       "term": "the Great Barrier Reef",
       "definition": "World's largest coral reef system, off the coast of Queensland, Australia",
       "level": 2,
-      "example": null
+      "example": {
+        "text": "The Great Barrier Reef is the largest living structure on Earth, visible from space."
+      }
     },
     {
       "id": "geography-basics-010",
       "term": "Antarctica",
       "definition": "The southernmost continent; the driest, windiest, and coldest on Earth",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "Antarctica holds about 70% of Earth's fresh water, frozen as ice."
+      }
     }
   ]
 }

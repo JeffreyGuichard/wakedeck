@@ -12,70 +12,90 @@
       "term": "heart",
       "definition": "Muscular organ that pumps blood through the body",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The heart beats about 100,000 times a day."
+      }
     },
     {
       "id": "anatomy-basics-002",
       "term": "lungs",
       "definition": "Pair of organs used for breathing; exchange oxygen and carbon dioxide",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "Your lungs hold about six liters of air when fully inflated."
+      }
     },
     {
       "id": "anatomy-basics-003",
       "term": "liver",
       "definition": "Large organ that filters blood, processes nutrients, and detoxifies",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The liver is the body's largest internal organ."
+      }
     },
     {
       "id": "anatomy-basics-004",
       "term": "brain",
       "definition": "Organ controlling thought, movement, and bodily functions",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The brain uses roughly 20% of the body's energy despite being only 2% of its weight."
+      }
     },
     {
       "id": "anatomy-basics-005",
       "term": "kidneys",
       "definition": "Pair of organs that filter waste from blood to make urine",
       "level": 2,
-      "example": null
+      "example": {
+        "text": "Your kidneys filter around 180 liters of blood every day."
+      }
     },
     {
       "id": "anatomy-basics-006",
       "term": "stomach",
       "definition": "Muscular organ where food is digested with acid and enzymes",
       "level": 1,
-      "example": null
+      "example": {
+        "text": "The stomach churns food into a semi-liquid called chyme."
+      }
     },
     {
       "id": "anatomy-basics-007",
       "term": "spine",
       "definition": "Column of vertebrae supporting the body and protecting the spinal cord",
       "level": 2,
-      "example": null
+      "example": {
+        "text": "The spine is made of 33 vertebrae stacked on top of each other."
+      }
     },
     {
       "id": "anatomy-basics-008",
       "term": "femur",
       "definition": "The long thigh bone; the strongest bone in the body",
       "level": 2,
-      "example": null
+      "example": {
+        "text": "The femur is the longest and strongest bone in the human body."
+      }
     },
     {
       "id": "anatomy-basics-009",
       "term": "diaphragm",
       "definition": "Dome-shaped muscle below the lungs that drives breathing",
       "level": 3,
-      "example": null
+      "example": {
+        "text": "The diaphragm contracts and flattens with every breath you take."
+      }
     },
     {
       "id": "anatomy-basics-010",
       "term": "trachea",
       "definition": "Windpipe; the tube connecting the larynx to the bronchi",
       "level": 3,
-      "example": null
+      "example": {
+        "text": "Rings of cartilage keep the trachea open as air passes through."
+      }
     }
   ]
 }

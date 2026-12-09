@@ -190,8 +190,11 @@ def validate_pack_file(file_name: str, report: Report) -> dict | None:
 
         if "example" in item and item["example"] is not None:
             ex = item["example"]
-            if not isinstance(ex, dict) or not {"text", "translation"} <= set(ex.keys()):
-                report.error(f"{where}: 'example' must have 'text' and 'translation'")
+            if not isinstance(ex, dict) or "text" not in ex:
+                report.error(f"{where}: 'example' must have 'text' "
+                             "(and optionally 'translation')")
+            elif not str(ex["text"]).strip():
+                report.error(f"{where}: example 'text' must not be blank")
 
         # Pack-level consistency
         shows = pack.get("showsPronunciation")
