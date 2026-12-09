@@ -353,79 +353,6 @@ def cmd_add_item(args) -> int:
     return cmd_validate(args)
 
 
-GENERATED_INTENTS_PATH = REPO_ROOT / "Shared" / "PackChoices.generated.swift"
-
-
-def swift_case_name(pack_id: str) -> str:
-    """'es-a1' -> 'esA1', 'anatomy-basics' -> 'anatomyBasics'."""
-    parts = pack_id.split("-")
-    return parts[0] + "".join(p.title() for p in parts[1:])
-
-
-def cmd_gen_intents(_args) -> int:
-    """Generate the AppEnum + WidgetConfigurationIntent used by the widget's
-    per-instance pack picker. Re-run after adding/removing packs."""
-    manifest = load_manifest()
-    cases = []  # (swift_case, pack_id, title)
-    seen: dict[str, str] = {}
-    for name in manifest:
-        with open(PACKS_DIR / name) as f:
-            data = json.load(f)
-        pack = data["pack"]
-        case = swift_case_name(pack["id"])
-        if case in seen:
-            print(f"error: pack ids '{seen[case]}' and '{pack['id']}' both map to "
-                  f"Swift case '{case}'")
-            return 1
-        seen[case] = pack["id"]
-        cases.append((case, pack["id"], pack["title"]))
-
-    case_decls = "    case all\n" + "".join(
-        f'    case {case} = {json.dumps(pack_id)}\n' for case, pack_id, _ in cases
-    )
-    display_entries = '        .all: "All packs (daily rotation)",\n' + "".join(
-        f"        .{case}: {json.dumps(title)},\n" for case, _, title in cases
-    )
-
-    source = f"""// GENERATED FILE — do not edit.
-// Regenerate with: python3 tools/pack_tool.py gen-intents
-
-import AppIntents
-import Foundation
-
-/// Widget configuration choices, one per study pack (plus \"all packs\").
-enum PackChoice: String, AppEnum, CaseIterable, Identifiable {{
-{case_decls}
-    var id: String {{ rawValue }}
-
-    /// The study pack id this choice maps to, or nil for \"all packs\".
-    var packID: String? {{
-        self == .all ? nil : rawValue
-    }}
-
-    static var typeDisplayRepresentation: TypeDisplayRepresentation = \"Study Pack\"
-
-    static var caseDisplayRepresentations: [PackChoice: DisplayRepresentation] = [
-{display_entries}    ]
-}}
-
-/// Per-widget configuration: choose which pack this widget instance shows.
-struct PackSelectionIntent: WidgetConfigurationIntent {{
-    static var title: LocalizedStringResource = \"Study Pack\"
-    static var description = IntentDescription(\"Pick the study pack for this widget.\")
-
-    @Parameter(title: \"Study Pack\", default: .all)
-    var pack: PackChoice
-}}
-"""
-
-    with open(GENERATED_INTENTS_PATH, "w") as f:
-        f.write(source)
-    print(f"Wrote {GENERATED_INTENTS_PATH.relative_to(REPO_ROOT)} "
-          f"({len(cases)} packs + 'all')")
-    return 0
-
-
 def cmd_list(_args) -> int:
     manifest = load_manifest()
     for name in manifest:
@@ -446,9 +373,6 @@ def main():
     sub.add_parser("validate", help="validate all packs").set_defaults(fn=cmd_validate)
     sub.add_parser("stats", help="show pack/item statistics").set_defaults(fn=cmd_stats)
     sub.add_parser("list", help="list packs").set_defaults(fn=cmd_list)
-    sub.add_parser("gen-intents",
-                   help="regenerate Shared/PackChoices.generated.swift for the "
-                        "widget pack picker").set_defaults(fn=cmd_gen_intents)
 
     p_new = sub.add_parser("new", help="scaffold a new pack")
     p_new.add_argument("pack_id", help="e.g. ko-a1, chemistry-101")

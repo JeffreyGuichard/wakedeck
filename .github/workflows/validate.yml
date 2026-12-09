@@ -4,13 +4,11 @@ on:
   push:
     paths:
       - "Resources/packs/**"
-      - "Shared/PackChoices.generated.swift"
       - "tools/pack_tool.py"
       - ".github/workflows/validate.yml"
   pull_request:
     paths:
       - "Resources/packs/**"
-      - "Shared/PackChoices.generated.swift"
       - "tools/pack_tool.py"
 
 jobs:
@@ -23,9 +21,5 @@ jobs:
           python-version: "3.12"
       - name: Validate study packs
         run: python3 tools/pack_tool.py validate
-      - name: Check generated widget intents are up to date
-        run: |
-          python3 tools/pack_tool.py gen-intents
-          git diff --exit-code Shared/PackChoices.generated.swift
       - name: Show stats
         run: python3 tools/pack_tool.py stats
