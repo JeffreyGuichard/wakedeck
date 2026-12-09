@@ -7,6 +7,9 @@ your phone — languages, anatomy, geography, and more.
 Inspired by paid lock-screen learning apps, but free forever: no subscription,
 no account, no ads.
 
+- **[DEVELOPERS.md](DEVELOPERS.md)** — build, run, and extend guide
+- **[AGENTS.md](AGENTS.md)** — context for AI coding agents
+
 ## Concept
 
 - **Daily study item** on your iOS lock screen widget — one glance, one lesson

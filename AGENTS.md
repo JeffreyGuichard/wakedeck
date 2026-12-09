@@ -1,0 +1,149 @@
+# AGENTS.md — Context for AI Coding Agents
+
+This file gives AI agents (and newcomers) the context needed to work on
+WakeDeck effectively. Read it before making changes. For build instructions
+see [DEVELOPERS.md](DEVELOPERS.md).
+
+## What this project is
+
+**WakeDeck** (name TBD) — a free iOS app that shows one daily study item on
+the lock screen via a WidgetKit widget. Inspired by paid apps like Daily
+Hangul; the differentiator is that it's free, offline, backend-free, and
+supports multiple interchangeable "study packs" (languages and knowledge
+domains like anatomy/geography).
+
+- Repo: https://github.com/JeffreyGuichard/wakedeck
+- Owner: Jeffrey Guichard (GitHub: `JeffreyGuichard`)
+- Swift / SwiftUI / WidgetKit, iOS 17+, XcodeGen for project generation
+- Two Xcode targets: `WakeDeck` (app) and `WakeDeckWidget` (app extension),
+  sharing everything in `Shared/` and `Resources/`
+
+## Golden rules
+
+1. **Never edit `WakeDeck.xcodeproj`** — it is generated. Edit `project.yml`
+   and run `xcodegen generate`. The `.xcodeproj` is gitignored.
+2. **`Shared/` compiles into both targets.** No UIKit-only or app-lifecycle
+   assumptions there. Both targets get their own copy of `Resources/`.
+3. **No backend, no network.** Content is bundled JSON; the daily item is a
+   deterministic hash so app and widget agree independently. Preserve this
+   property when changing `DailyItemEngine`.
+4. **Run `python3 tools/pack_tool.py validate` before committing any content
+   change.** CI enforces it, but catch it locally first.
+5. **Content licensing matters.** Never copy content from Daily Hangul or
+   other paid apps. New datasets must be recorded in `Resources/CREDITS.md`
+   with their license before use.
+6. **One active word globally.** A per-widget pack picker was built and
+   deliberately removed. Don't re-add per-instance widget configuration
+   without explicit discussion with the maintainer.
+
+## Architecture in 30 seconds
+
+```
+Resources/packs/*.json + manifest.json
+        │ PackStore (decodes at first access; App Group-free, read-only)
+        ▼
+DailyItemEngine.todayItem(level:knownIDs:activePackIDs:)
+        │ deterministic: pack = active[dayOfYear % count],
+        │ item = FNV-1a hash within pack, skipping known items
+        ▼
+App (TodayView)  and  Widget (ItemProvider, two kinds) — same result
+ProgressStore (UserDefaults in App Group "group.com.jeffreyguichard.wakedeck")
+holds: level, knownItemIDs, activePackIDs, showsPronunciation, streak
+```
+
+- **Data model** (`Shared/StudyPack.swift`): `StudyPack` (id, title, Subject,
+  language?, showsPronunciation) + `StudyItem` (id, term, pronunciation?,
+  definition, level 1–4, example? {text, translation?}). Field names are
+  domain-neutral on purpose — a "term" can be a word, an organ, or a landmark.
+- **Widget** (`Widget/DailyItemWidget.swift`): two kinds, `DailyWord` and
+  `DailyExample`, both `StaticConfiguration` + midnight reload policy.
+  Families: accessoryRectangular / systemSmall / systemMedium.
+- **Level semantics**: 1–4 map to CEFR for language packs, plain difficulty
+  for knowledge packs.
+
+## Environment notes (this machine)
+
+- Xcode 27.x at `/Applications/Xcode.app`; license accepted.
+- `xcodegen` installed via Homebrew.
+- No `timeout` command on macOS (use `gtimeout` from coreutils or background
+  + `sleep`).
+- Simulator used for testing: iPhone 18 Pro, UDID
+  `152304EA-E720-4113-A1AD-D34090B44DEC` (may change — list with
+  `xcrun simctl list devices available`).
+
+## Build / test loops agents should use
+
+```sh
+# Regenerate project after ANY change to project.yml or new source files
+xcodegen generate
+
+# Build (app scheme also builds+embeds the widget)
+xcodebuild -project WakeDeck.xcodeproj -scheme WakeDeck \
+  -destination 'generic/platform=iOS Simulator' -configuration Debug \
+  CODE_SIGNING_ALLOWED=NO build
+
+# Runtime verification in simulator (see DEVELOPERS.md for full block)
+xcrun simctl install <udid> <app.path>
+xcrun simctl launch <udid> com.jeffreyguichard.wakedeck
+xcrun simctl io <udid> screenshot /tmp/shot.png   # then read the PNG
+```
+
+Always verify content changes with `python3 tools/pack_tool.py validate`.
+
+## Known pitfalls (read before debugging weirdness)
+
+1. **Zero packs loaded / "Nothing to Study"**: check the manifest-extension
+   handling in `PackStore.load()` — manifest entries are full filenames
+   (`"es-a1.json"`); the extension must be stripped before Bundle lookup.
+   Use `NSLog` + `xcrun simctl spawn <udid> log show` to debug (`print()`
+   doesn't reach simulator logs).
+2. **Widget missing from gallery**: confirm `PlugIns/WakeDeckWidget.appex`
+   exists inside the built `.app` (app target needs
+   `dependencies: [{target: WakeDeckWidget, embed: true}]`), then do a clean
+   `simctl uninstall` + reinstall + one app launch.
+3. **WidgetKit config APIs**: `StaticConfiguration` (ours), `IntentConfiguration`
+   (legacy Intents/INIntent — do not use), `AppIntentConfiguration` (App
+   Intents). Mixing them produces confusing conformance errors.
+4. **Swift gotchas already hit once**: `Button { } { }` needs `label:`;
+   caseless enums can't hold stored properties (use `final class` for
+   singletons); `.onAppear(refresh)` needs `.onAppear { refresh() }`.
+5. **Swift Codable is strict**: `StudyItem.level` is a non-optional enum —
+   a missing/invalid level in JSON fails the whole pack decode, and
+   `PackStore` silently skips failed packs (`try?`). If a pack stops
+   appearing, validate its JSON first.
+6. **Xcode license blocks git** after Xcode installs/updates:
+   `sudo xcodebuild -license accept`, or use
+   `DEVELOPER_DIR=/Library/Developer/CommandLineTools git …` as a stopgap.
+
+## Content pipeline
+
+`tools/pack_tool.py` (stdlib-only Python, single file):
+
+- `validate` — schema, unique pack-prefixed item ids, levels, manifest
+  consistency, TODO placeholders, length warnings. Non-zero exit = fail.
+- `stats`, `list` — reporting.
+- `new <pack-id> --title … --subject … [--language xx]` — scaffold + manifest.
+- `add-item <pack-id>` — item JSON on stdin; auto-validates after adding.
+
+Pack ids are kebab-case; item ids must start with `<pack-id>-`. Subjects:
+`language`, `anatomy`, `geography`, `general` (extend `Subject` in Swift AND
+`SUBJECTS` in pack_tool.py together when adding one).
+
+CI: `.github/workflows/validate.yml` runs validate+stats on changes to
+`Resources/packs/**` and `tools/pack_tool.py`.
+
+## Current state (as of this writing)
+
+- 4 packs / 40 items: `es-a1`, `ko-a1`, `anatomy-basics`, `geography-basics`
+  — every item has an example sentence; language packs also have translations.
+- App builds and runs in simulator; both widget kinds build and embed.
+- Not yet done: daily local notification, onboarding flow, audio
+  pronunciation, App Store assets/name, Android, per-pack progress.
+
+## Conventions
+
+- Commits: imperative mood, explain the *why* in the body; the repo history
+  is fairly verbose and intentionally so (bugs are recorded with fixes).
+- Branch: work on `main` (solo project). Push after each verified change.
+- Never commit generated `.xcodeproj`, `DerivedData`, or screenshots.
+- Keep `Shared/` dependency-free (Foundation only + SwiftUI where needed).
