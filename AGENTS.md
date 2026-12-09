@@ -146,4 +146,12 @@ CI: `.github/workflows/validate.yml` runs validate+stats on changes to
   is fairly verbose and intentionally so (bugs are recorded with fixes).
 - Branch: work on `main` (solo project). Push after each verified change.
 - Never commit generated `.xcodeproj`, `DerivedData`, or screenshots.
+- Study logic belongs in `Shared/StudyProgress.swift`-style pure functions
+  (RNG injected); cover new logic with XCTest in `WakeDeckTests/` and run
+  `xcodebuild test -scheme WakeDeck -destination 'platform=iOS Simulator,…'`
+  before committing.
+- In-app study (Browse → pack detail → StudyView) uses per-pack
+  `PackProgress` (studiedIDs, bookmark, passOrder) — separate from the global
+  `knownItemIDs` and from the widget's daily rotation. Studying a pack does
+  NOT add it to the widget rotation.
 - Keep `Shared/` dependency-free (Foundation only + SwiftUI where needed).

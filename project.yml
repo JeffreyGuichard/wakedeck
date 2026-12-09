@@ -47,3 +47,27 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck.widget
         CODE_SIGN_ENTITLEMENTS: Widget.entitlements
+  WakeDeckTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - WakeDeckTests
+    dependencies:
+      - target: WakeDeck
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/WakeDeck.app/WakeDeck"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  WakeDeck:
+    build:
+      targets:
+        WakeDeck: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - WakeDeckTests

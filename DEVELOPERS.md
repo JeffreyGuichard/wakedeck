@@ -367,6 +367,27 @@ already a target source folder), but rebuild to pick up the new JSON.
 CI (`.github/workflows/validate.yml`) runs `validate` + `stats` on any push or
 PR touching `Resources/packs/` or `tools/pack_tool.py`.
 
+## Running unit tests
+
+Study-pass logic lives in `Shared/StudyProgress.swift` (pure functions, no
+storage/UI) and is covered by `WakeDeckTests` (XCTest, runs inside the app
+host on the simulator):
+
+```sh
+xcodebuild test -project WakeDeck.xcodeproj -scheme WakeDeck \
+  -destination 'platform=iOS Simulator,id=<udid>'
+```
+
+Conventions:
+
+- New study/rotation logic goes in `Shared/` as **pure functions** (inject the
+  RNG via `generator: inout G` so tests can seed `SplitMix64`) — keep views
+  thin.
+- `ProgressStore` persistence tests use unique pack-id prefixes (`pp1-…`)
+  per test to avoid cross-talk through the shared App Group defaults.
+- The test target is defined in `project.yml` (`WakeDeckTests`, hosted by the
+  app via `TEST_HOST`) and wired into the `WakeDeck` scheme's test action.
+
 ## Testing in the simulator (CLI workflow)
 
 Useful when iterating without the Xcode GUI:

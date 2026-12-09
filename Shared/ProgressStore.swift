@@ -16,6 +16,7 @@ final class ProgressStore {
         static let activePackIDs = "activePackIDs"
         static let streakCount = "streakCount"
         static let lastVisitDay = "lastVisitDay"
+        static let packProgress = "packProgress"
     }
 
     private init() {
@@ -58,6 +59,68 @@ final class ProgressStore {
     var showsPronunciation: Bool {
         get { defaults.object(forKey: Key.showsPronunciation) as? Bool ?? true }
         set { defaults.set(newValue, forKey: Key.showsPronunciation) }
+    }
+
+    // MARK: Per-pack study progress
+
+    private var packProgressMap: [String: PackProgress] {
+        get {
+            guard
+                let data = defaults.data(forKey: Key.packProgress),
+                let map = try? JSONDecoder().decode([String: PackProgress].self, from: data)
+            else { return [:] }
+            return map
+        }
+        set {
+            defaults.set(try? JSONEncoder().encode(newValue), forKey: Key.packProgress)
+        }
+    }
+
+    /// Progress for a pack, filtered to the pack's current item IDs.
+    func packProgress(_ packID: String, currentIDs: Set<String>) -> PackProgress {
+        packProgressMap[packID]?.intersecting(currentIDs: currentIDs) ?? PackProgress()
+    }
+
+    func savePackProgress(_ progress: PackProgress, for packID: String) {
+        var map = packProgressMap
+        map[packID] = progress
+        packProgressMap = map
+    }
+
+    /// Begin a fresh pass for a pack: resolve the order (shuffle if requested,
+    /// avoiding an exact repeat of the last pass), bookmark the first card,
+    /// and remember the mode for the next pass. Returns the resolved order.
+    @discardableResult
+    func beginPass(packID: String, mode: StudyOrderMode, itemIDs: [String]) -> [String] {
+        var progress = packProgressMap[packID] ?? PackProgress()
+        progress.orderMode = mode
+        var generator = SystemRandomNumberGenerator()
+        let order = StudyLogic.resolvePassOrder(
+            itemIDs: itemIDs,
+            mode: mode,
+            previous: progress.passOrder,
+            generator: &generator
+        )
+        progress.passOrder = order
+        progress.bookmarkID = order.first
+        savePackProgress(progress, for: packID)
+        return order
+    }
+
+    /// Record a card as studied (exposure). Duplicates are ignored.
+    func markStudied(packID: String, itemID: String) {
+        var progress = packProgressMap[packID] ?? PackProgress()
+        if !progress.studiedIDs.contains(itemID) {
+            progress.studiedIDs.append(itemID)
+        }
+        savePackProgress(progress, for: packID)
+    }
+
+    /// Move the pass bookmark (nil clears it — e.g. when a pass finishes).
+    func setBookmark(packID: String, itemID: String?) {
+        var progress = packProgressMap[packID] ?? PackProgress()
+        progress.bookmarkID = itemID
+        savePackProgress(progress, for: packID)
     }
 
     // MARK: Streak

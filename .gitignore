@@ -25,6 +25,9 @@ xcuserdata/
 # macOS
 .DS_Store
 
+# Local planning/scratch tooling
+.lavish/
+
 # App Store / signing
 *.mobileprovision
 *.cer
