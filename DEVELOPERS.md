@@ -136,6 +136,20 @@ companion. Don't re-add per-instance configuration without discussing it.
   future change.
 - `example.translation` is optional by design (see StudyPack.swift).
 
+## Product direction — Short bursts of exposure
+
+WakeDeck is a companion to what someone is already learning in a class, a
+book, or everyday life. Each pack should answer a small need a learner can
+name, such as “I learned these Hangul letters yesterday and want to recognize
+them more easily.” A few seconds with one widget card is a complete use of
+the app. Opening a pack gives the learner a chance to practice a little longer.
+
+Design each card to make sense on its own, including a phrase taken from a
+longer exchange. Keep the prompt and answer short enough for the Lock Screen
+and put supporting examples in the app. Let learners choose a relevant pack,
+stop after any card, and return to familiar material. In a pilot, ask learners
+which card they recognized later while reading, listening, or speaking.
+
 ## Feature plan — Timed rotation, Reveal, and Next on the Lock Screen
 
 **Status: planned.** Have a bite-sized lesson waiting when someone picks up
@@ -236,8 +250,9 @@ app, then use Daily Word for quick recall throughout the day.
 
 ### First learning path: Korean
 
-Offer Basic Hangul as a complete free pack. Recommend the packs below in
-order and let learners start wherever they feel comfortable.
+Offer Basic Hangul as a free pack. Group these packs together so someone
+studying Korean can go straight to the letters, words, or situation they
+want to revisit that day.
 
 | Proposed pack | What the learner practices | Example reveal |
 |---|---|---|
@@ -255,8 +270,8 @@ From Browse, open a pack to see its lessons, the next card, and progress such
 as “4 of 10 studied.” **Start** or **Continue** opens a card in authored order.
 **Reveal** shows its answer. **Next** records that card as studied and moves
 on immediately. On the last card, **Finish** records it and offers review.
-Learners can stop after any card and resume later. Marking a card known is
-a separate choice.
+Learners can stop after any card and resume later. The count measures
+exposure to the pack. Learners decide for themselves when to mark a card known.
 
 For example, someone can finish five Hangul cards over breakfast, close the
 app, and continue at card six after lunch. Their Lock Screen still follows
