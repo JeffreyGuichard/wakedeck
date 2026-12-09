@@ -122,7 +122,7 @@ widget's small layout for the live preview (deliberate duplication; keep the
 two in sync):
 
 - Content: a specific pack, or rotation across all packs
-- Cadence: Daily (midnight boundaries) or Hourly (hour boundaries)
+- Cadence: Daily (local midnight), Hourly, or every 5, 10, 15, or 30 minutes
 
 The provider uses plain `StaticConfiguration` + `TimelineProvider` with a
 `.after(nextBoundary)` reload policy (`CardEngine.nextBoundary`). Families:
@@ -135,9 +135,9 @@ per-instance widget configuration or a Today screen without discussing it.
 
 ### Known limitations / deliberate choices
 
-- **Widget refresh budget**: widgets are told to reload at midnight, but
-  iOS may defer widget reloads. Opening the app reloads its own views but not
-  the widget timeline. This is normal WidgetKit behavior.
+- **Widget refresh budget.** The current provider supplies one card and asks
+  for a reload at the next cadence boundary. iOS can defer that request,
+  leaving the current card visible across several intervals.
 - **"Known" state is global across packs** — marking an item known in Browse
   affects the daily rotation everywhere. Per-pack progress is a possible
   future change.
@@ -159,27 +159,21 @@ which card they recognized later while reading, listening, or speaking.
 
 ## Feature plan — Timed rotation, Reveal, and Next on the Lock Screen
 
-**Status: partially shipped.** The cadence half landed first: the widget is
-now globally configurable (content pack + Daily/Hourly cadence via
-`CardEngine`), replacing the fixed word-of-the-day model. The **Reveal and
-Next buttons** and the session/advance-count rules below are still planned —
-when implementing them, note that "Today" no longer exists and the resolver
-is `CardEngine`, not `DailyItemEngine`.
-
-Originally: Have a bite-sized lesson waiting when someone picks up
-their phone. Learners can read it at a glance, try to recall the meaning,
-or move on to another card. The first release targets the rectangular
-**Daily Word** Lock Screen widget on iOS 17+ and works offline.
+**Status.** Settings → Widget already controls the pack selection and cadence
+for WakeDeck Card. The next milestone is to schedule cards in advance. Reveal
+and Next can ship separately once that schedule is in place.
 
 ### Learner experience
 
-Add two independent settings. **Rotate cards** offers **Daily** (default)
-and **Hourly**. Daily starts a new card at local midnight. Hourly also
-schedules a card at the start of each local hour. Picking up or unlocking
-the phone displays the current card. WidgetKit controls update timing.
+Choose Daily (the default), Hourly, or every 5, 10, 15, or 30 minutes.
+Daily rotates at local midnight. The other cadences follow the local clock.
+For example, selecting 15 minutes at 9:07 shows the card for the 9:00 slot,
+with cards scheduled for 9:15, 9:30, and 9:45. Those cards are available
+offline even if the learner keeps the app closed. WidgetKit controls the
+exact time each entry appears.
 [Apple’s widget timeline guide](https://developer.apple.com/documentation/widgetkit/keeping-a-widget-up-to-date)
 
-**Tap to reveal** defaults to off and works with either interval.
+**Tap to reveal** defaults to off and works with every cadence.
 
 | Setting | When a card appears | When the learner taps |
 |---|---|---|
@@ -190,7 +184,7 @@ A revealed answer stays visible through refreshes until Next or the next
 scheduled card. Manual taps keep the clock schedule. For example, if Next
 advances from card A to B at 9:55, the 10:00 entry advances from B to C
 when there are at least three eligible cards. A quick second pickup before
-10:00 still shows B. Today and Daily Example follow the same card.
+10:00 still shows B. All families of WakeDeck Card share that schedule.
 
 Both actions operate in place after device authentication. A learner can
 read the prompt while the phone is locked. **I know this** in the app remains
@@ -199,52 +193,56 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
 
 ### Implementation milestones
 
-1. **Resolve a card for any entry date.** Start at the existing daily pick
-   in `Shared/DailyItemEngine.swift`. Walk today's eligible pool in bundled
-   order from that item, wrapping after a full pass. Advance by one for each
-   scheduled boundary since the start of the local day and each accepted
-   Next tap that day. At midnight use the new day's pack and starting card.
-   Reuse the level filter, unfamiliar-item preference, and all-known review
-   fallback. A single eligible card supports Reveal with Next omitted. An
-   empty pool uses the existing empty state.
-2. **Persist settings and manual actions.** Add both controls in
-   `App/SettingsView.swift`. Store them and one session shared by all widget
-   instances via `Shared/ProgressStore.swift`. Track the manual advance count
-   for the current day and pool, and bind the revealed state to the current
-   slot and card. Switching Reveal changes the presentation of the current
-   item. Changing cadence or invalidating the pool starts a fresh session
-   at the applicable scheduled card. Missing preferences use Daily and Reveal
-   off, preserving existing progress.
-3. **Wire the widgets and app to the same item.** Add Reveal and Next buttons
-   backed by App Intents in `Widget/DailyItemWidget.swift`. Keep the existing
-   `StaticConfiguration` and widget kinds. Validate actions against the
-   slot, session revision, and expected phase so duplicate or delayed taps
-   cannot skip a card or reveal the next hour’s answer. Persist the transition
-   before requesting timeline updates. Reload both widget kinds on item changes and
-   refresh `App/TodayView.swift` on foreground entry and at scheduled
-   boundaries while visible. Daily Example and the Home Screen layouts display
-   the current item in their existing formats.
-4. **Schedule future entries in both widget timelines.** Build dated entries
-   from the same resolver through the end of the local day and request a new
-   timeline at midnight. Use calendar boundaries and identify each slot by
-   its start instant so repeated hours during daylight-saving changes are
-   distinct. Rebuild future entries after Next or a settings change. If iOS
-   defers a refresh, resolve the current slot when it resumes.
+1. **Resolve the slot for each entry date.** Use `Shared/CardEngine.swift`
+   for both the widget and the Settings preview. Anchor each slot to its
+   local calendar boundary, down to zero seconds. Include the hour in
+   sub-hourly slot calculations so 9:05 and 10:05 have distinct slots.
+   Identify a repeated hour by its start instant and skip nonexistent local
+   times during daylight-saving changes. Preserve the selected pack rotation,
+   level filter, unfamiliar-item preference, and all-known review fallback.
+2. **Give WidgetKit a batch of cards.** In `Widget/CardWidget.swift`, take
+   one snapshot of the shared settings and eligible content. Return an entry
+   for now and resolve each future entry using its own boundary date. Start
+   with 12 future entries per timeline. At five minutes that covers about an
+   hour, at hourly about half a day, and at daily twelve local midnights.
+   Request the next batch when the penultimate entry is due so one scheduled
+   card remains if iOS defers the reload. On a late reload, start with the
+   slot that contains the actual time. After a cadence, pack, level, known
+   item, or pronunciation change, persist the choice and request a new
+   timeline for the `Card` kind so the next batch uses the updated settings.
+3. **Add Reveal and Next to the scheduled cards.** Put the Reveal setting on
+   the Widget configuration screen and store the shared session in
+   `ProgressStore`. Use App Intent buttons with the existing
+   `StaticConfiguration`. Bind Reveal to the current slot and card. Keep a
+   manual advance count for the day and eligible pool, and walk the eligible
+   items in bundled order from the scheduled pick when advancing through a
+   pack. Wrap after a complete pass. A single eligible card supports Reveal
+   alone. An empty pool uses the existing empty state. Validate each tap
+   against the slot, session revision, and expected phase before saving it.
+   Rebuild the timeline after a tap, preserving future boundary dates.
+   Changing cadence or invalidating the pool starts a fresh session.
+   Switching Reveal changes the presentation of the current item.
 
 ### Acceptance checks
 
-- [ ] On a real iPhone, add Daily Word and Daily Example side by side. Read
-      the prompt while locked, authenticate, and reveal the answer without
-      opening the app. Check that VoiceOver announces the definition only
-      after Reveal on Daily Word and that the button fits with a long term.
-- [ ] With airplane mode enabled, tap Next through a small pack. Each
-      eligible card appears once per pass. Compare item IDs in Today and
-      both widget kinds after refresh. Verify that the known count and
-      app-visit streak are unaffected by widget taps.
-- [ ] Exercise all four combinations of cadence and Reveal with a fixed
-      clock. Two reads in the same slot agree. Hourly advances at the hour,
-      Daily at midnight. Verify the 9:55 Next example, including a subsequent
-      refresh and an old Reveal tap delivered after 10:00.
+- [ ] With a fixed clock at 9:07:42, generate timelines for all six cadences.
+      Each starts with the current card. For 15 minutes the next entries
+      start at 9:15:00 and 9:30:00. Compare each entry to an independent
+      lookup for its date. Verify distinct sub-hourly slots across an hour
+      boundary, midnight rollover, and both daylight-saving transitions.
+- [ ] Switch from 15 to 5 minutes at 9:22. The replacement timeline starts
+      with the current five-minute slot and schedules 9:25 and 9:30. Simulate
+      a reload after the batch expires and verify its first card is current.
+- [ ] On an iPhone in airplane mode, select five minutes and close the app.
+      Check that several scheduled cards appear from the same timeline on
+      the Lock Screen. Record observed timing separately from entry dates.
+- [ ] With Reveal enabled, read the prompt while locked, authenticate, and
+      reveal the answer in place. Verify VoiceOver reads the definition only
+      after Reveal and the button fits with a long term. With either Reveal
+      setting, tap Next through a small pack and verify one pass covers each
+      eligible card. Check that known counts and the app-visit streak are
+      unaffected. Verify the 9:55 Next example across a reload and reject an
+      old Reveal tap delivered after 10:00.
 - [ ] Exercise duplicate taps, two widget instances, a widget process
       restart, a deferred refresh, midnight, and both daylight-saving
       transitions. A revealed answer survives a same-slot reload. A new slot

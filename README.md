@@ -19,8 +19,9 @@ offline on first launch. The store and the features below are planned.
 
 ## Planned study experience
 
-- **Lock Screen recall.** Choose Daily or Hourly rotation independently of
-  **Tap to reveal**. Read the term and meaning together, or try to recall the
+- **Lock Screen recall.** WakeDeck will schedule cards in advance at the
+  cadence selected in Settings → Widget. **Tap to reveal** will work at any
+  cadence. Read the term and meaning together, or try to recall the
   meaning and tap **Reveal** to check. **Next** advances one card and keeps
   the clock schedule. A pickup shows the current scheduled card. WidgetKit
   controls update timing.
