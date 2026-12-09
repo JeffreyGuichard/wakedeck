@@ -14,6 +14,8 @@ final class ProgressStore {
         static let level = "currentLevel"
         static let showsPronunciation = "showsPronunciation"
         static let activePackIDs = "activePackIDs"
+        static let widgetPackID = "widgetPackID"
+        static let widgetCadence = "widgetCadence"
         static let streakCount = "streakCount"
         static let lastVisitDay = "lastVisitDay"
         static let packProgress = "packProgress"
@@ -47,6 +49,33 @@ final class ProgressStore {
     var effectiveActivePackIDs: [String] {
         let active = activePackIDs
         return active.isEmpty ? PackStore.shared.packs.map(\.id) : active
+    }
+
+    // MARK: Widget configuration
+
+    /// Pack the widget serves. nil = rotate across the enabled packs.
+    var widgetPackID: String? {
+        get { defaults.string(forKey: Key.widgetPackID) }
+        set { defaults.set(newValue, forKey: Key.widgetPackID) }
+    }
+
+    var widgetCadence: Cadence {
+        get {
+            guard let raw = defaults.string(forKey: Key.widgetCadence),
+                  let cadence = Cadence(rawValue: raw) else { return .daily }
+            return cadence
+        }
+        set { defaults.set(newValue.rawValue, forKey: Key.widgetCadence) }
+    }
+
+    /// Pack ids the widget should draw from, given its configuration.
+    var widgetActivePackIDs: [String] {
+        if let widgetPackID {
+            return PackStore.shared.packs.contains(where: { $0.id == widgetPackID })
+                ? [widgetPackID]
+                : []
+        }
+        return effectiveActivePackIDs
     }
 
     // MARK: Preferences

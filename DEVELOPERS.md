@@ -44,8 +44,8 @@ you rarely need to build the `WakeDeckWidget` scheme separately.
 project.yml                  # XcodeGen spec — source of truth for targets
 WakeDeck.entitlements        # App group (app target)
 Widget.entitlements          # App group (widget target)
-App/                         # Main SwiftUI app (Today / Browse / Settings)
-Widget/                      # WidgetKit extension (two widget kinds)
+App/                         # Main SwiftUI app (Study / Settings)
+Widget/                      # WidgetKit extension (one configurable card widget)
 Shared/                      # Compiled into BOTH targets — no app-only APIs
 Resources/
   packs/                     # Study pack JSON + manifest.json
@@ -83,11 +83,12 @@ separate processes — independently compute the same item without a server.
 Resources/packs/*.json  ──►  PackStore (singleton, decodes at first access)
                                    │
 ProgressStore (App Group)          ▼
-  - level, knownItemIDs,   ──►  DailyItemEngine.todayItem(level:knownIDs:activePackIDs:)
-  - activePackIDs, streak             │
+  - level, knownItemIDs,   ──►  CardEngine.currentCard(level:knownIDs:
+  - activePackIDs,             activePackIDs:cadence:) — slot-based
+  - widgetPackID, cadence            │
                                       ▼
-                        App (TodayView) and Widget (ItemProvider)
-                        both render the same DailyItem
+                        Widget (CardProvider) renders the current card;
+                        the app's study flow is independent
 ```
 
 Key files:
@@ -100,31 +101,32 @@ Key files:
   Note: Xcode flattens `Resources/packs/` into the bundle root, and manifest
   entries are full filenames — `load()` strips the extension before the
   Bundle lookup (double-extension bug, fixed once, don't reintroduce).
-- `Shared/DailyItemEngine.swift` — picks today's pack (rotation across active
-  packs: `activePacks[dayOfYear % count]`), then today's item within it via
-  FNV-1a hash. Known items are skipped; falls back to review mode when a pack
-  is fully known.
+- `Shared/CardEngine.swift` — slot-based resolver replacing the old
+  word-of-the-day engine. A slot is the day number (daily cadence) or
+  day*24+hour (hourly); the slot picks a pack (rotation across active packs)
+  and an item within it via FNV-1a hash. Known items are skipped; falls back
+  to review mode when a pack is fully known.
 - `Shared/ProgressStore.swift` — all user state, in
   `UserDefaults(suiteName: "group.com.jeffreyguichard.wakedeck")`. Both
   targets share it via the App Group entitlement.
 
 ### Widgets
 
-`Widget/DailyItemWidget.swift` defines **two widget kinds** that always show
-the same daily item:
+`Widget/CardWidget.swift` defines a **single widget kind** (`"Card"`, display
+name "WakeDeck Card"). It is configured **globally in the app's Settings**
+(ProgressStore `widgetPackID` / `widgetCadence`), not per widget instance:
 
-- `DailyWordWidget` (kind `"DailyWord"`) — term + pronunciation + meaning
-- `DailyExampleWidget` (kind `"DailyExample"`) — the term used in a sentence
-  (example.translation is optional; language packs have it, knowledge packs
-  don't)
+- Content: a specific pack, or rotation across the enabled packs
+- Cadence: Daily (midnight boundaries) or Hourly (hour boundaries)
 
-Both use plain `StaticConfiguration` + `TimelineProvider` with a
-`.after(nextMidnight)` reload policy. Families: `accessoryRectangular`
-(lock screen), `systemSmall`, `systemMedium`.
+The provider uses plain `StaticConfiguration` + `TimelineProvider` with a
+`.after(nextBoundary)` reload policy (`CardEngine.nextBoundary`). Families:
+`accessoryRectangular` (lock screen), `systemSmall`, `systemMedium`.
 
-History note: a per-widget pack picker was built and then removed — the
-product decision is **one active word globally**, with the example widget as a
-companion. Don't re-add per-instance configuration without discussing it.
+History notes: (1) a per-widget App Intents pack picker was built, then
+removed; (2) the "Today" tab and the Daily Word/Daily Example widget pair
+were removed in favor of this single configurable widget. Don't re-add
+per-instance widget configuration or a Today screen without discussing it.
 
 ### Known limitations / deliberate choices
 
@@ -152,7 +154,14 @@ which card they recognized later while reading, listening, or speaking.
 
 ## Feature plan — Timed rotation, Reveal, and Next on the Lock Screen
 
-**Status: planned.** Have a bite-sized lesson waiting when someone picks up
+**Status: partially shipped.** The cadence half landed first: the widget is
+now globally configurable (content pack + Daily/Hourly cadence via
+`CardEngine`), replacing the fixed word-of-the-day model. The **Reveal and
+Next buttons** and the session/advance-count rules below are still planned —
+when implementing them, note that "Today" no longer exists and the resolver
+is `CardEngine`, not `DailyItemEngine`.
+
+Originally: Have a bite-sized lesson waiting when someone picks up
 their phone. Learners can read it at a glance, try to recall the meaning,
 or move on to another card. The first release targets the rectangular
 **Daily Word** Lock Screen widget on iOS 17+ and works offline.

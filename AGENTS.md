@@ -24,17 +24,21 @@ domains like anatomy/geography).
    and run `xcodegen generate`. The `.xcodeproj` is gitignored.
 2. **`Shared/` compiles into both targets.** No UIKit-only or app-lifecycle
    assumptions there. Both targets get their own copy of `Resources/`.
-3. **No backend, no network.** Content is bundled JSON; the daily item is a
-   deterministic hash so app and widget agree independently. Preserve this
-   property when changing `DailyItemEngine`.
+3. **No backend, no network.** Content is bundled JSON; the widget's card is
+   a deterministic slot-based pick (`CardEngine`) so widget and app surfaces
+   agree independently. Preserve this property when changing `CardEngine`.
 4. **Run `python3 tools/pack_tool.py validate` before committing any content
    change.** CI enforces it, but catch it locally first.
 5. **Content licensing matters.** Never copy content from Daily Hangul or
    other paid apps. New datasets must be recorded in `Resources/CREDITS.md`
    with their license before use.
-6. **One active word globally.** A per-widget pack picker was built and
-   deliberately removed. Don't re-add per-instance widget configuration
-   without explicit discussion with the maintainer.
+6. **One widget, globally configured.** The product is a single
+   "WakeDeck Card" widget whose content (pack or enabled-pack rotation) and
+   cadence (Daily/Hourly) are set in the app's Settings — not per widget
+   instance. A per-widget App Intents picker and the old "Today" tab/Daily
+   Word+Example widget pair were both built and deliberately removed. Don't
+   re-add per-instance widget configuration or a Today screen without
+   explicit discussion with the maintainer.
 
 ## Architecture in 30 seconds
 
@@ -42,22 +46,27 @@ domains like anatomy/geography).
 Resources/packs/*.json + manifest.json
         │ PackStore (decodes at first access; App Group-free, read-only)
         ▼
-DailyItemEngine.todayItem(level:knownIDs:activePackIDs:)
-        │ deterministic: pack = active[dayOfYear % count],
-        │ item = FNV-1a hash within pack, skipping known items
+CardEngine.currentCard(level:knownIDs:activePackIDs:cadence:)
+        │ slot = day (daily) or day*24+hour (hourly);
+        │ pack = active[slot % count], item = FNV-1a hash within pack,
+        │ skipping known items
         ▼
-App (TodayView)  and  Widget (ItemProvider, two kinds) — same result
+Widget (CardProvider, single kind "Card")
 ProgressStore (UserDefaults in App Group "group.com.jeffreyguichard.wakedeck")
-holds: level, knownItemIDs, activePackIDs, showsPronunciation, streak
+holds: level, knownItemIDs, activePackIDs, showsPronunciation, streak,
+widgetPackID, widgetCadence
 ```
 
 - **Data model** (`Shared/StudyPack.swift`): `StudyPack` (id, title, Subject,
   language?, showsPronunciation) + `StudyItem` (id, term, pronunciation?,
   definition, level 1–4, example? {text, translation?}). Field names are
   domain-neutral on purpose — a "term" can be a word, an organ, or a landmark.
-- **Widget** (`Widget/DailyItemWidget.swift`): two kinds, `DailyWord` and
-  `DailyExample`, both `StaticConfiguration` + midnight reload policy.
+- **Widget** (`Widget/CardWidget.swift`): one kind (`Card`), globally
+  configured via Settings (pack or rotation, Daily/Hourly cadence),
+  `StaticConfiguration` + boundary reload policy.
   Families: accessoryRectangular / systemSmall / systemMedium.
+  App has two tabs only: Study (Browse → PackDetailView → StudyView) and
+  Settings — there is no Today screen.
 - **Level semantics**: 1–4 map to CEFR for language packs, plain difficulty
   for knowledge packs.
 
@@ -136,9 +145,15 @@ CI: `.github/workflows/validate.yml` runs validate+stats on changes to
 
 - 4 packs / 40 items: `es-a1`, `ko-a1`, `anatomy-basics`, `geography-basics`
   — every item has an example sentence; language packs also have translations.
-- App builds and runs in simulator; both widget kinds build and embed.
-- Not yet done: daily local notification, onboarding flow, audio
-  pronunciation, App Store assets/name, Android, per-pack progress.
+- Self-paced study shipped: Browse → pack detail → StudyView with Reveal/
+  Next/Finish, per-pack bookmarks, studied counts, in-order/shuffle passes
+  (21+ tests in WakeDeckTests).
+- Single configurable widget shipped: `CardEngine` (Daily/Hourly cadence,
+  pack or rotation content), configured in Settings; Today tab and the
+  Daily Word/Example widget pair removed (30 tests total).
+- Not yet done: widget Reveal/Next buttons (plan: "Timed rotation" doc),
+  Korean path content/lessons, daily local notification, onboarding, audio
+  pronunciation, App Store assets/name, Android.
 
 ## Conventions
 

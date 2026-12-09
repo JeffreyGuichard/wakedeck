@@ -4,6 +4,8 @@ struct SettingsView: View {
     @State private var level: Level = .beginner
     @State private var showsPronunciation = true
     @State private var activePackIDs: Set<String> = []
+    @State private var widgetPackID: String? // nil = rotate across enabled
+    @State private var widgetCadence: Cadence = .daily
     @State private var knownCount = 0
     @State private var streak = 0
 
@@ -21,7 +23,25 @@ struct SettingsView: View {
                 } header: {
                     Text("Study Packs")
                 } footer: {
-                    Text("Your daily item rotates across the packs you enable — combine as many as you like.")
+                    Text("Packs available to the widget when its content is set to rotate, and to level filtering.")
+                }
+
+                Section {
+                    Picker("Widget content", selection: $widgetPackID) {
+                        Text("Enabled packs (rotate)").tag(String?.none)
+                        ForEach(allPacks) { pack in
+                            Text(pack.title).tag(String?.some(pack.id))
+                        }
+                    }
+                    Picker("Cadence", selection: $widgetCadence) {
+                        ForEach(Cadence.allCases) { cadence in
+                            Text(cadence.label).tag(cadence)
+                        }
+                    }
+                } header: {
+                    Text("Widget")
+                } footer: {
+                    Text("What your lock screen card shows and how often it changes. iOS may defer the exact update moment.")
                 }
 
                 Section("Learning") {
@@ -37,6 +57,13 @@ struct SettingsView: View {
                         .onChange(of: showsPronunciation) { _, newValue in
                             ProgressStore.shared.showsPronunciation = newValue
                         }
+                }
+                // Widget pickers persist on change.
+                .onChange(of: widgetPackID) { _, newValue in
+                    ProgressStore.shared.widgetPackID = newValue
+                }
+                .onChange(of: widgetCadence) { _, newValue in
+                    ProgressStore.shared.widgetCadence = newValue
                 }
 
                 Section("Progress") {
@@ -56,6 +83,8 @@ struct SettingsView: View {
             level = ProgressStore.shared.level
             showsPronunciation = ProgressStore.shared.showsPronunciation
             activePackIDs = Set(ProgressStore.shared.effectiveActivePackIDs)
+            widgetPackID = ProgressStore.shared.widgetPackID
+            widgetCadence = ProgressStore.shared.widgetCadence
             knownCount = ProgressStore.shared.knownItemIDs.count
             streak = ProgressStore.shared.streakCount
         }

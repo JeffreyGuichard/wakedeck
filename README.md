@@ -8,9 +8,12 @@ a pack, work through several cards, and pick up where you left off.
 ## Working today
 
 The app includes 40 free items across Spanish, Korean, anatomy, and geography.
-Choose your packs and level, search terms and definitions in Browse, or mark
-an item known. Today, the Daily Word widget, and the Daily Example widget
-use the same daily selection. All four packs ship with the app and work
+The app has two screens: **Study** (pack list → pack detail → self-paced
+study sessions with Reveal/Next, bookmarks, and an in-order or shuffled
+review) and **Settings**. One widget — **WakeDeck Card** — is configured in
+the app: pick a specific pack or rotate across your enabled packs, and
+choose a **Daily** or **Hourly** cadence. The widget shows that card on your
+lock screen or home screen. All four packs ship with the app and work
 offline on first launch. The store and the features below are planned.
 
 ## Planned study experience
@@ -19,7 +22,7 @@ offline on first launch. The store and the features below are planned.
   **Tap to reveal**. Read the term and meaning together, or try to recall the
   meaning and tap **Reveal** to check. **Next** advances one card and keeps
   the clock schedule. A pickup shows the current scheduled card. WidgetKit
-  controls update timing. Today and both widgets share one active item.
+  controls update timing.
 - **Study at your own pace.** Start or resume a lesson in the app. Reveal an
   answer, advance immediately, and stop on any card. Each pack saves its own
   bookmark. “4 of 10 studied” tracks exposure, and marking a card known is
