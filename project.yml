@@ -24,6 +24,9 @@ targets:
         CFBundleDisplayName: WakeDeck
         UILaunchScreen: {}
         UIUserInterfaceStyle: Automatic
+    dependencies:
+      - target: WakeDeckWidget
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck
@@ -40,9 +43,6 @@ targets:
       properties:
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    dependencies:
-      - target: WakeDeck
-        embed: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.jeffreyguichard.wakedeck.widget
