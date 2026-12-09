@@ -14,7 +14,7 @@ final class ProgressStore {
         static let level = "currentLevel"
         static let showsPronunciation = "showsPronunciation"
         static let activePackIDs = "activePackIDs"
-        static let widgetPackID = "widgetPackID"
+        static let widgetPackIDs = "widgetPackIDs"
         static let widgetCadence = "widgetCadence"
         static let streakCount = "streakCount"
         static let lastVisitDay = "lastVisitDay"
@@ -53,10 +53,12 @@ final class ProgressStore {
 
     // MARK: Widget configuration
 
-    /// Pack the widget serves. nil = rotate across the enabled packs.
-    var widgetPackID: String? {
-        get { defaults.string(forKey: Key.widgetPackID) }
-        set { defaults.set(newValue, forKey: Key.widgetPackID) }
+    /// Packs the widget serves. Empty means "all packs" — stored that way
+    /// when the selection covers everything, so newly added packs join the
+    /// rotation automatically.
+    var widgetPackIDs: [String] {
+        get { defaults.stringArray(forKey: Key.widgetPackIDs) ?? [] }
+        set { defaults.set(newValue.isEmpty ? nil : newValue, forKey: Key.widgetPackIDs) }
     }
 
     var widgetCadence: Cadence {
@@ -69,13 +71,13 @@ final class ProgressStore {
     }
 
     /// Pack ids the widget should draw from, given its configuration.
+    /// Resolves "all packs", drops ids of packs that no longer exist, and
+    /// falls back to all packs if the selection became empty.
     var widgetActivePackIDs: [String] {
-        if let widgetPackID {
-            return PackStore.shared.packs.contains(where: { $0.id == widgetPackID })
-                ? [widgetPackID]
-                : []
-        }
-        return effectiveActivePackIDs
+        let all = PackStore.shared.packs.map(\.id)
+        guard !widgetPackIDs.isEmpty else { return all }
+        let valid = widgetPackIDs.filter { all.contains($0) }
+        return valid.isEmpty ? all : valid
     }
 
     // MARK: Preferences

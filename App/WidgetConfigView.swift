@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// Dedicated widget configuration screen: live preview + content selection
-/// + cadence. Replaces the old inline Settings pickers and pack toggles.
+/// Dedicated widget configuration screen: live preview + multi-select pack
+/// content + cadence. Replaces the old inline Settings pickers.
 struct WidgetConfigView: View {
-    @State private var widgetPackID: String? // nil = rotate across packs
+    @State private var selectedPackIDs: Set<String> = []
     @State private var cadence: Cadence = .daily
     @State private var previewCard: CardEngine.Card?
     @State private var showsPronunciation = true
@@ -21,40 +21,30 @@ struct WidgetConfigView: View {
                 Text("Live preview of your lock screen card.")
             }
 
-            Section("Content") {
-                contentRow(
-                    title: "Rotate across packs",
-                    subtitle: "A different pack each \(cadence == .daily ? "day" : "hour")",
-                    symbolName: "square.3.layers.3d",
-                    selection: nil
-                )
+            Section {
                 ForEach(packs) { pack in
-                    contentRow(
-                        title: pack.title,
-                        subtitle: "\(PackStore.shared.items(packID: pack.id).count) cards · \(pack.subject.label)",
-                        symbolName: pack.subject.symbolName,
-                        selection: pack.id
-                    )
+                    contentRow(pack)
                 }
+            } header: {
+                Text("Content")
+            } footer: {
+                Text("Your card rotates through the selected packs. At least one must stay selected.")
             }
 
-            Section("Cadence") {
-                cadenceRow(
-                    title: "Daily",
-                    subtitle: "A new card every morning",
-                    value: .daily
-                )
-                cadenceRow(
-                    title: "Hourly",
-                    subtitle: "A new card every hour (iOS may defer updates)",
-                    value: .hourly
-                )
+            Section {
+                ForEach(Cadence.allCases) { option in
+                    cadenceRow(option)
+                }
+            } header: {
+                Text("Cadence")
+            } footer: {
+                Text("iOS decides when widgets actually refresh and may defer frequent updates to save battery — fast cadences are best-effort.")
             }
         }
         .navigationTitle("Widget")
         .onAppear {
             let progress = ProgressStore.shared
-            widgetPackID = progress.widgetPackID
+            selectedPackIDs = Set(progress.widgetActivePackIDs)
             cadence = progress.widgetCadence
             showsPronunciation = progress.showsPronunciation
             refreshPreview()
@@ -64,52 +54,46 @@ struct WidgetConfigView: View {
     // MARK: Rows
 
     @ViewBuilder
-    private func contentRow(title: String, subtitle: String, symbolName: String,
-                            selection: String?) -> some View {
+    private func contentRow(_ pack: StudyPack) -> some View {
+        let isSelected = selectedPackIDs.contains(pack.id)
         Button {
-            widgetPackID = selection
-            ProgressStore.shared.widgetPackID = selection
-            refreshPreview()
+            toggle(pack)
         } label: {
             HStack(spacing: 12) {
-                Image(systemName: symbolName)
+                Image(systemName: pack.subject.symbolName)
                     .font(.title3)
                     .frame(width: 28)
                     .foregroundStyle(.tint)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                    Text(subtitle)
+                    Text(pack.title)
+                    Text("\(PackStore.shared.items(packID: pack.id).count) cards · \(pack.subject.label)")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if widgetPackID == selection {
-                    Image(systemName: "checkmark")
-                        .foregroundStyle(.tint)
-                        .fontWeight(.semibold)
-                }
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
             }
         }
         .foregroundStyle(.primary)
     }
 
     @ViewBuilder
-    private func cadenceRow(title: String, subtitle: String,
-                            value: Cadence) -> some View {
+    private func cadenceRow(_ option: Cadence) -> some View {
         Button {
-            cadence = value
-            ProgressStore.shared.widgetCadence = value
+            cadence = option
+            ProgressStore.shared.widgetCadence = option
             refreshPreview()
         } label: {
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title)
-                    Text(subtitle)
+                    Text(option.label)
+                    Text(option.detail)
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                if cadence == value {
+                if cadence == option {
                     Image(systemName: "checkmark")
                         .foregroundStyle(.tint)
                         .fontWeight(.semibold)
@@ -119,12 +103,32 @@ struct WidgetConfigView: View {
         .foregroundStyle(.primary)
     }
 
+    // MARK: Actions
+
+    private func toggle(_ pack: StudyPack) {
+        var next = selectedPackIDs
+        if next.contains(pack.id) {
+            guard next.count > 1 else { return } // keep at least one selected
+            next.remove(pack.id)
+        } else {
+            next.insert(pack.id)
+        }
+        selectedPackIDs = next
+
+        // If everything is selected, store "all packs" (empty list) so
+        // newly added packs join the rotation automatically.
+        ProgressStore.shared.widgetPackIDs =
+            next.count == packs.count ? [] : Array(next)
+        refreshPreview()
+    }
+
     private func refreshPreview() {
         previewCard = CardEngine.currentCard(
             level: ProgressStore.shared.level,
             knownIDs: ProgressStore.shared.knownItemIDs,
-            activePackIDs: widgetPackID.map { [$0] }
-                ?? ProgressStore.shared.effectiveActivePackIDs,
+            activePackIDs: selectedPackIDs.isEmpty
+                ? ProgressStore.shared.widgetActivePackIDs
+                : Array(selectedPackIDs),
             cadence: cadence
         )
     }

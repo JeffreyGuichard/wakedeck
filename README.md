@@ -11,9 +11,9 @@ The app includes 40 free items across Spanish, Korean, anatomy, and geography.
 The app has two screens: **Study** (pack list → pack detail → self-paced
 study sessions with Reveal/Next, bookmarks, and an in-order or shuffled
 review) and **Settings**. One widget — **WakeDeck Card** — is configured on a
-dedicated Widget screen (Settings → Widget) with a live preview: pick a
-specific pack or rotate across packs, and choose a **Daily** or **Hourly**
-cadence. The widget shows that card on your
+dedicated Widget screen (Settings → Widget) with a live preview: select any
+combination of packs (the card rotates through them), and choose a cadence
+from **Daily, Hourly, or every 5/10/15/30 minutes**. The widget shows that card on your
 lock screen or home screen. All four packs ship with the app and work
 offline on first launch. The store and the features below are planned.
 

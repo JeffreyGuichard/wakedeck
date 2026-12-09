@@ -8,13 +8,9 @@ struct SettingsView: View {
 
     private var widgetSummary: String {
         let progress = ProgressStore.shared
-        let content: String
-        if let packID = progress.widgetPackID,
-           let pack = PackStore.shared.pack(id: packID) {
-            content = pack.title
-        } else {
-            content = "All packs"
-        }
+        let count = progress.widgetActivePackIDs.count
+        let total = PackStore.shared.packs.count
+        let content = count == total ? "All packs" : "\(count) packs"
         return "\(content) · \(progress.widgetCadence.label)"
     }
 

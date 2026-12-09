@@ -85,7 +85,7 @@ Resources/packs/*.json  ──►  PackStore (singleton, decodes at first access
 ProgressStore (App Group)          ▼
   - level, knownItemIDs,   ──►  CardEngine.currentCard(level:knownIDs:
   - activePackIDs,             activePackIDs:cadence:) — slot-based
-  - widgetPackID, cadence            │
+  - widgetPackIDs, cadence           │
                                       ▼
                         Widget (CardProvider) renders the current card;
                         the app's study flow is independent
@@ -115,7 +115,7 @@ Key files:
 `Widget/CardWidget.swift` defines a **single widget kind** (`"Card"`, display
 name "WakeDeck Card"). It is configured **globally in the app** on the
 dedicated `App/WidgetConfigView.swift` screen (Settings → Widget), backed by
-ProgressStore `widgetPackID` / `widgetCadence` — not per widget instance.
+ProgressStore `widgetPackIDs` / `widgetCadence` — not per widget instance.
 The old Study Packs enable/disable toggles were removed with this screen:
 rotation means all packs. `WidgetPreviewCard` in the app mirrors the
 widget's small layout for the live preview (deliberate duplication; keep the

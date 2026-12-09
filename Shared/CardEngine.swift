@@ -1,16 +1,62 @@
 import Foundation
 
 /// How often the widget's card changes.
+///
+/// Sub-hourly cadences are requests, not guarantees: iOS throttles widget
+/// timeline reloads to protect battery, so a 5-minute cadence may update
+/// less often in practice.
 enum Cadence: String, Codable, CaseIterable, Identifiable {
-    case daily
+    case minutes5
+    case minutes10
+    case minutes15
+    case minutes30
     case hourly
+    case daily
 
     var id: String { rawValue }
 
     var label: String {
         switch self {
-        case .daily: return "Daily"
+        case .minutes5: return "Every 5 minutes"
+        case .minutes10: return "Every 10 minutes"
+        case .minutes15: return "Every 15 minutes"
+        case .minutes30: return "Every 30 minutes"
         case .hourly: return "Hourly"
+        case .daily: return "Daily"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .minutes5: return "For frequent phone pickups (iOS may defer)"
+        case .minutes10: return "For frequent phone pickups (iOS may defer)"
+        case .minutes15: return "For frequent phone pickups (iOS may defer)"
+        case .minutes30: return "For frequent phone pickups (iOS may defer)"
+        case .hourly: return "A new card every hour"
+        case .daily: return "A new card every morning"
+        }
+    }
+
+    /// Minutes per slot, or nil for daily/hourly.
+    var minutesPerSlot: Int? {
+        switch self {
+        case .minutes5: return 5
+        case .minutes10: return 10
+        case .minutes15: return 15
+        case .minutes30: return 30
+        case .hourly, .daily: return nil
+        }
+    }
+
+    /// Slots per day (used for slot arithmetic).
+    var slotsPerDay: Int {
+        switch self {
+        case .daily: return 1
+        case .hourly: return 24
+        case .minutes5: return 288
+        case .minutes10: return 144
+        case .minutes15: return 96
+        case .minutes30: return 48
         }
     }
 }
@@ -56,7 +102,8 @@ enum CardEngine {
         return Card(pack: pack, item: pool[pickIndex(pool: pool, slot: slot)])
     }
 
-    /// Monotonic slot index: changes at midnight (daily) or every hour.
+    /// Monotonic slot index: changes at the cadence boundary and resets
+    /// the intra-day component at midnight.
     static func slotIndex(for date: Date, cadence: Cadence) -> Int {
         let calendar = Calendar(identifier: .gregorian)
         let day = dayIndex(for: date)
@@ -65,6 +112,14 @@ enum CardEngine {
             return day
         case .hourly:
             return day * 24 + calendar.component(.hour, from: date)
+        case .minutes5:
+            return day * 288 + calendar.component(.minute, from: date) / 5
+        case .minutes10:
+            return day * 144 + calendar.component(.minute, from: date) / 10
+        case .minutes15:
+            return day * 96 + calendar.component(.minute, from: date) / 15
+        case .minutes30:
+            return day * 48 + calendar.component(.minute, from: date) / 30
         }
     }
 
@@ -86,6 +141,12 @@ enum CardEngine {
         case .hourly:
             let nextHour = calendar.date(byAdding: .hour, value: 1, to: date)!
             return calendar.dateInterval(of: .hour, for: nextHour)!.start
+        case .minutes5, .minutes10, .minutes15, .minutes30:
+            let n = cadence.minutesPerSlot!
+            let comps = calendar.dateComponents([.hour, .minute], from: date)
+            let minuteOfDay = (comps.hour ?? 0) * 60 + (comps.minute ?? 0)
+            let addMinutes = n - (minuteOfDay % n)
+            return calendar.date(byAdding: .minute, value: addMinutes, to: date)!
         }
     }
 

@@ -36,6 +36,47 @@ final class CardEngineTests: XCTestCase {
         XCTAssertEqual(d1, d2)
     }
 
+    private func date(minute: Int, hour: Int = 13, day: Int = 15) -> Date {
+        var comps = DateComponents(year: 2026, month: 6, day: day, hour: hour, minute: minute)
+        return Calendar(identifier: .gregorian).date(from: comps)!
+    }
+
+    func testFiveMinuteSlotsChangeAtBoundaries() {
+        // Same 5-minute window -> same slot.
+        XCTAssertEqual(CardEngine.slotIndex(for: date(minute: 2), cadence: .minutes5),
+                       CardEngine.slotIndex(for: date(minute: 4), cadence: .minutes5))
+        // Across a boundary -> different slot.
+        XCTAssertNotEqual(CardEngine.slotIndex(for: date(minute: 4), cadence: .minutes5),
+                          CardEngine.slotIndex(for: date(minute: 5), cadence: .minutes5))
+    }
+
+    func testSubHourSlotsResetAtMidnight() {
+        let lateNight = CardEngine.slotIndex(for: date(minute: 58, hour: 23), cadence: .minutes5)
+        let earlyMorning = CardEngine.slotIndex(for: date(minute: 2, hour: 0, day: 16), cadence: .minutes5)
+        XCTAssertNotEqual(lateNight, earlyMorning)
+        // Slot math stays positive and monotonic within a day.
+        XCTAssertEqual(CardEngine.slotIndex(for: date(minute: 0), cadence: .minutes30),
+                       CardEngine.slotIndex(for: date(minute: 29), cadence: .minutes30))
+        XCTAssertNotEqual(CardEngine.slotIndex(for: date(minute: 29), cadence: .minutes30),
+                          CardEngine.slotIndex(for: date(minute: 30), cadence: .minutes30))
+    }
+
+    func testNextBoundaryForSubHourCadences() {
+        let now = date(minute: 7)
+        XCTAssertEqual(CardEngine.nextBoundary(after: now, cadence: .minutes5),
+                       date(minute: 10))
+        XCTAssertEqual(CardEngine.nextBoundary(after: now, cadence: .minutes15),
+                       date(minute: 15))
+        XCTAssertEqual(CardEngine.nextBoundary(after: now, cadence: .minutes30),
+                       date(minute: 30))
+    }
+
+    func testNextBoundaryAtExactBoundaryJumpsToNextSlot() {
+        // At 13:15 exactly, the next 15-minute boundary is 13:30, not 13:15.
+        XCTAssertEqual(CardEngine.nextBoundary(after: date(minute: 15), cadence: .minutes15),
+                       date(minute: 30))
+    }
+
     // MARK: Pack rotation
 
     func testPacksRotateAcrossConsecutiveDays() {
@@ -64,6 +105,34 @@ final class CardEngineTests: XCTestCase {
             )
             XCTAssertEqual(card?.pack.id, target.id)
         }
+    }
+
+    func testMultiPackSelectionIsRespected() {
+        let packs = PackStore.shared.packs
+        guard packs.count >= 2 else { return XCTFail("need >= 2 packs") }
+        let selected = Set(packs.prefix(2).map(\.id))
+        for day in 15...25 {
+            for hour in [0, 9, 23] {
+                let card = CardEngine.currentCard(
+                    date: date(day: day, hour: hour),
+                    level: .advanced,
+                    activePackIDs: Array(selected),
+                    cadence: .hourly
+                )
+                XCTAssertTrue(selected.contains(card?.pack.id ?? ""),
+                              "card must come from a selected pack")
+            }
+        }
+    }
+
+    func testStalePackIdsInSelectionAreIgnored() {
+        let real = PackStore.shared.packs.first!.id
+        let card = CardEngine.currentCard(
+            date: date, level: .advanced,
+            activePackIDs: ["no-such-pack", real],
+            cadence: .daily
+        )
+        XCTAssertEqual(card?.pack.id, real)
     }
 
     func testLevelFilterIsRespected() {
