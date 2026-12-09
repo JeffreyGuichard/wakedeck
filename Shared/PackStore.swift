@@ -2,7 +2,7 @@ import Foundation
 
 /// Loads all study packs bundled with the app (or widget extension) and keeps
 /// them indexed by pack id. Content ships as JSON in the bundle — fully offline.
-enum PackStore {
+final class PackStore {
     static let shared = PackStore()
 
     private(set) var packs: [StudyPack] = []
@@ -12,18 +12,25 @@ enum PackStore {
         load()
     }
 
+    /// Bundle resource lookup that checks the bundle root and the packs/ subdirectory.
+    private func resourceURL(_ name: String, ext: String) -> URL? {
+        Bundle.main.url(forResource: name, withExtension: ext, subdirectory: "packs")
+            ?? Bundle.main.url(forResource: name, withExtension: ext)
+    }
+
     private func load() {
         guard
-            let manifestURL = Bundle.main.url(forResource: "manifest", withExtension: "json"),
+            let manifestURL = resourceURL("manifest", ext: "json"),
             let manifestData = try? Data(contentsOf: manifestURL),
             let fileNames = try? JSONDecoder().decode([String].self, from: manifestData)
         else { return }
 
         for fileName in fileNames {
-            let url = Bundle.main.url(forResource: fileName, withExtension: "json", subdirectory: "packs")
-                ?? Bundle.main.url(forResource: fileName, withExtension: "json")
+            // Manifest entries are full file names (e.g. "es-a1.json");
+            // split so we don't double the extension.
+            let baseName = (fileName as NSString).deletingPathExtension
+            guard let url = resourceURL(baseName, ext: "json") else { continue }
             guard
-                let url,
                 let data = try? Data(contentsOf: url),
                 let packFile = try? JSONDecoder().decode(PackFile.self, from: data)
             else { continue }

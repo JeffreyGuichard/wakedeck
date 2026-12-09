@@ -25,7 +25,7 @@ struct TodayView: View {
                 }
             }
         }
-        .onAppear(refresh)
+        .onAppear { refresh() }
     }
 
     @ViewBuilder
@@ -73,7 +73,7 @@ struct TodayView: View {
             Button {
                 ProgressStore.shared.markKnown(item.id)
                 refresh()
-            } {
+            } label: {
                 Label("I know this", systemImage: "checkmark.circle")
                     .frame(maxWidth: .infinity)
             }
