@@ -167,8 +167,8 @@ struct WidgetPreviewCard: View {
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                     Text(card.item.term)
-                        .font(.system(size: 30, weight: .bold, design: .rounded))
-                        .minimumScaleFactor(0.4)
+                        .font(.system(size: 34, weight: .bold, design: .rounded))
+                        .minimumScaleFactor(0.5)
                         .lineLimit(2)
                         .multilineTextAlignment(.center)
                     if let pronunciation = card.item.pronunciation, showsPronunciation {

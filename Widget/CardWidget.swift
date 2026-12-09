@@ -126,39 +126,48 @@ struct CardEntryView: View {
 
     @ViewBuilder
     private func actionButtons(compact: Bool) -> some View {
-        HStack(spacing: 8) {
+        HStack(spacing: compact ? 6 : 8) {
             if entry.revealsEnabled && !entry.revealed {
                 Button(intent: RevealCardIntent()) {
-                    Text("Reveal")
-                        .font(compact ? .caption2 : .caption.weight(.medium))
+                    if compact {
+                        Image(systemName: "eye")
+                    } else {
+                        Label("Reveal", systemImage: "eye")
+                    }
                 }
                 .buttonStyle(.bordered)
                 .controlSize(compact ? .mini : .small)
             }
             Button(intent: AdvanceCardIntent()) {
-                Text("Next")
-                    .font(compact ? .caption2 : .caption.weight(.medium))
+                if compact {
+                    Image(systemName: "arrow.right")
+                } else {
+                    Label("Next", systemImage: "arrow.right")
+                }
             }
             .buttonStyle(.bordered)
             .controlSize(compact ? .mini : .small)
         }
     }
 
+    /// Lock screen: tiny surface — term gets the space, one line of
+    /// definition, icon-only buttons. No accent tint (it washes out on
+    /// most wallpapers); the system's own lock screen dimming still
+    /// applies on top of whatever we draw.
     @ViewBuilder
     private func rectLayout(_ card: CardEngine.Card) -> some View {
-        VStack(alignment: .leading, spacing: 3) {
+        VStack(alignment: .leading, spacing: 2) {
             Text(card.item.term)
                 .font(.system(.headline, design: .rounded).weight(.bold))
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.75)
             if answerVisible {
                 Text(card.item.definition)
                     .font(.caption)
-                    .lineLimit(2)
+                    .lineLimit(1)
             }
             actionButtons(compact: true)
         }
-        .widgetAccentable()
     }
 
     @ViewBuilder
@@ -167,9 +176,10 @@ struct CardEntryView: View {
             Label(card.pack.title, systemImage: card.pack.subject.symbolName)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
+            // The term is the point: give it room before anything else.
             Text(card.item.term)
-                .font(.system(size: 30, weight: .bold, design: .rounded))
-                .minimumScaleFactor(0.4)
+                .font(.system(size: 34, weight: .bold, design: .rounded))
+                .minimumScaleFactor(0.5)
                 .lineLimit(2)
                 .multilineTextAlignment(.center)
             if answerVisible {
