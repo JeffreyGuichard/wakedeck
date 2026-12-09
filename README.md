@@ -1,24 +1,91 @@
 # WakeDeck
 
-**Work in progress — name TBD.** A free, open iOS app that puts a daily study
-item on your lock screen. Learn a little something every time you pick up
-your phone — languages, anatomy, geography, and more.
+WakeDeck is an iOS 17+ study companion for short bursts of practice. A word
+you heard in class can turn up on your Lock Screen later that day. A glance
+may be all you want. When you have a few minutes, the goal is to let you open
+a pack, work through several cards, and pick up where you left off.
 
-Inspired by paid lock-screen learning apps, but free forever: no subscription,
-no account, no ads.
+## Working today
 
-- **[DEVELOPERS.md](DEVELOPERS.md)** — build, run, and extend guide
-- **[AGENTS.md](AGENTS.md)** — context for AI coding agents
+The app includes 40 free items across Spanish, Korean, anatomy, and geography.
+Choose your packs and level, search terms and definitions in Browse, or mark
+an item known. Today, the Daily Word widget, and the Daily Example widget
+use the same daily selection. All four packs ship with the app and work
+offline on first launch. The store and the features below are planned.
 
-## Concept
+## Planned study experience
 
-- **Daily study item** on your iOS lock screen widget — one glance, one lesson
-- **Study packs**: language packs (Spanish, Korean, ...) and knowledge packs
-  (Basic Anatomy, Geography Basics, ...)
-- **Combine packs**: enable several and the daily item rotates across them
-- **Light spaced repetition** — mark items as known and the rotation adapts
-- **Streaks & progress** to build the habit
-- **100% offline** — content ships in the app bundle; no backend required
+- **Lock Screen recall.** Choose Daily or Hourly rotation independently of
+  **Tap to reveal**. Read the term and meaning together, or try to recall the
+  meaning and tap **Reveal** to check. **Next** advances one card and keeps
+  the clock schedule. A pickup shows the current scheduled card. WidgetKit
+  controls update timing. Today and both widgets share one active item.
+- **Study at your own pace.** Start or resume a lesson in the app. Reveal an
+  answer, advance immediately, and stop on any card. Each pack saves its own
+  bookmark. “4 of 10 studied” tracks exposure, and marking a card known is
+  an explicit choice. Practicing in the app leaves the widget on its schedule.
+- **Ordered or shuffled review.** Follow the author's order on a first pass
+  or choose Shuffle. Each shuffled pass covers every card once, resumes in
+  the same order, and gives the next pass a different order when possible.
+  Vocabulary shuffles word by word. Dialogues shuffle as whole exchanges so
+  a reply always follows its question.
+- **Free starters and optional purchases.** The proposed Korean collection
+  includes free Basic Hangul, single-word practice such as **물** (“water”),
+  and a free introductory conversation lesson. Longer themed packs, such as
+  Korean at the Café, could be inexpensive one-time purchases. Preview real
+  cards before buying and choose whether to add the pack to your rotation.
+  The existing four packs stay free. No subscription or WakeDeck account is
+  planned.
+
+The implementation milestones and device acceptance checks are in the
+[development guide](DEVELOPERS.md#product-direction--short-bursts-of-exposure).
+
+## Proposed store and content architecture
+
+**Study works offline once a pack is available on the device.** Fetching
+current prices, making or restoring a purchase, and downloading additional
+content use an internet connection. Someone who opens WakeDeck in airplane
+mode should be able to continue an installed lesson and see their widgets.
+
+Today, `PackStore` reads a bundled JSON manifest once per process, and
+`ProgressStore` shares preferences and known item IDs through App Group
+defaults. To support a store, track four facts separately for each pack:
+whether it appears in the catalog, whether the learner has access, which
+version is installed, and whether the learner enabled it for rotation.
+For example, a restored purchase can appear as **Download** on a new phone.
+Browse can show its samples while the widget draws only from enabled,
+installed packs the learner can access. For existing users, the current
+“all packs” default should include eligible packs and keep locked items out
+of both study and rotation.
+
+| Delivery option | Where the cards live | When it makes sense |
+|---|---|---|
+| Bundled starters | JSON resources in the app and widget bundles | Keep the starter library ready at first launch, including offline. |
+| Bundled paid packs | The same resources, unlocked after a verified purchase | Proposed first store release for small text packs. It needs no content host. Every install carries the full payload, and corrections ship with an app update. |
+| Downloadable packs | Versioned files from an HTTPS content host, installed once in the shared App Group container | Add when catalog size, media, or independent releases justify hosting. Only selected packs take up space. The first install and later updates need connectivity. |
+
+**Purchases.** The app would use StoreKit 2 non-consumable products and display
+the App Store's localized price. Map each product to a stable pack ID. Verify
+purchases and reconcile restores and refunds, then share the resulting access
+state with the widget. A pending purchase unlocks after verification. A
+temporary store outage leaves previously verified, installed packs usable.
+[Apple’s entitlement documentation](https://developer.apple.com/documentation/storekit/transaction/currententitlements) · [Localized prices](https://developer.apple.com/documentation/storekit/product/displayprice)
+
+**Download and storage.** If remote delivery is added, the app would fetch a
+versioned catalog and install files into persistent App Group storage. For
+paid downloads, the delivery service should verify entitlement before issuing
+access to the file. Stage each download, verify its version, checksum and
+schema, then atomically switch the local index to the complete version.
+An interrupted update leaves the previous copy readable. The widget reads
+that local index and pack files, and the app requests a timeline refresh
+after installation or an access change. [Apple’s App Group guide](https://developer.apple.com/documentation/xcode/configuring-app-groups)
+
+**Progress and upgrades.** Keep pack files separate from known IDs,
+bookmarks, and saved shuffle order. Preserve existing IDs as packs gain
+lessons. Removing a download frees space while keeping its purchase and
+local progress for a later reinstall. Restoring purchases on a new device
+recovers access to content. Cross-device progress sync would be a separate
+feature.
 
 ## Project Structure
 
@@ -31,7 +98,7 @@ no account, no ads.
 └── project.yml             # XcodeGen project spec
 ```
 
-## Study Packs
+## Bundled pack format
 
 Each pack is a JSON file with metadata and items:
 
@@ -82,10 +149,14 @@ xcodegen generate
 open WakeDeck.xcodeproj
 ```
 
+See the [developer guide](DEVELOPERS.md) for simulator and device checks
+and [AGENTS.md](AGENTS.md) for repository conventions.
+
 ## Content Licensing
 
 Vocabulary content is curated from open datasets and original material.
-See `Resources/CREDITS.md`.
+Record each new dataset and its license before shipping it, including in
+purchased packs. See [content credits](Resources/CREDITS.md).
 
 ## License
 
