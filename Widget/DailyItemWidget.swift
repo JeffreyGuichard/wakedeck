@@ -9,39 +9,47 @@ struct ItemEntry: TimelineEntry {
 
 struct DailyItemWidget: Widget {
     var body: some WidgetConfiguration {
-        StaticConfiguration(kind: "DailyItem", provider: ItemProvider()) { entry in
+        AppIntentConfiguration(
+            kind: "DailyItem",
+            intent: PackSelectionIntent.self,
+            provider: ItemProvider()
+        ) { entry in
             ItemEntryView(entry: entry)
         }
         .configurationDisplayName("Daily Study Item")
-        .description("A new study item every day from your active packs.")
+        .description("A new study item every day from your study pack.")
         .supportedFamilies([.accessoryRectangular, .systemSmall, .systemMedium])
     }
 }
 
-struct ItemProvider: TimelineProvider {
+struct ItemProvider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> ItemEntry {
         ItemEntry(date: Date(), daily: nil, showsPronunciation: true)
     }
 
-    func getSnapshot(in context: Context, completion: @escaping (ItemEntry) -> Void) {
-        completion(makeEntry())
+    func snapshot(for configuration: PackSelectionIntent,
+                  in context: Context) async -> ItemEntry {
+        makeEntry(packID: configuration.pack.packID)
     }
 
-    func getTimeline(in context: Context, completion: @escaping (Timeline<ItemEntry>) -> Void) {
-        let entry = makeEntry()
+    func timeline(for configuration: PackSelectionIntent,
+                  in context: Context) async -> Timeline<ItemEntry> {
+        let entry = makeEntry(packID: configuration.pack.packID)
         // One item per day: request a reload at the next local midnight.
         let nextMidnight = Calendar.current.startOfDay(
             for: Calendar.current.date(byAdding: .day, value: 1, to: Date())!
         )
-        completion(Timeline(entries: [entry], policy: .after(nextMidnight)))
+        return Timeline(entries: [entry], policy: .after(nextMidnight))
     }
 
-    private func makeEntry() -> ItemEntry {
+    /// packID nil = "all packs": follow the app's active-pack selection
+    /// (daily rotation across them). Otherwise pin this widget to one pack.
+    private func makeEntry(packID: String?) -> ItemEntry {
         let progress = ProgressStore.shared
         let daily = DailyItemEngine.todayItem(
             level: progress.level,
             knownIDs: progress.knownItemIDs,
-            activePackIDs: progress.effectiveActivePackIDs
+            activePackIDs: packID.map { [$0] } ?? progress.effectiveActivePackIDs
         )
         return ItemEntry(
             date: Date(),
