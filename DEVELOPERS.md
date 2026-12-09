@@ -228,6 +228,68 @@ session. [Apple’s interactive widget guide](https://developer.apple.com/docume
       mid-hour, and toggling Reveal on the current item. Build the app and
       embedded extension using the developer build loop above.
 
+## Feature plan — Work through a pack at your own pace
+
+**Status: planned.** Give every pack a beginning, an end, and a place to
+resume. A learner can spend a few minutes studying a whole lesson in the
+app, then use Daily Word for quick recall throughout the day.
+
+### First learning path: Korean
+
+Offer Basic Hangul as a complete free pack. Recommend the packs below in
+order and let learners start wherever they feel comfortable.
+
+| Proposed pack | What the learner practices | Example reveal |
+|---|---|---|
+| Basic Hangul | Recognize letters, combine them into syllable blocks, then read a short sequence. | Show **마**. Reveal the reading **ma** and its parts **ㅁ + ㅏ**. |
+| First Korean Words | Learn one useful word per card, grouped into short lessons such as food or people. Draw on the existing free Korean A1 vocabulary. | Show **물**. Reveal **water**. The app can also show the example sentence. |
+| Korean at the Café | Work through a short exchange in order, from greeting the server to ordering and thanking them. Each card also makes sense on its own on the widget. | Show **물 주세요**. Reveal **Water, please**. In the app, show where the line fits in the exchange. |
+
+Keep the existing starter content free. A complete introductory conversation
+lesson lets learners try all three formats. Longer themed packs could later
+be inexpensive one-time purchases with the same study and widget controls.
+
+### App study and widget recall
+
+From Browse, open a pack to see its lessons, the next card, and progress such
+as “4 of 10 studied.” **Start** or **Continue** opens a card in authored order.
+**Reveal** shows its answer. **Next** records that card as studied and moves
+on immediately. On the last card, **Finish** records it and offers review.
+Learners can stop after any card and resume later. Marking a card known is
+a separate choice.
+
+For example, someone can finish five Hangul cards over breakfast, close the
+app, and continue at card six after lunch. Their Lock Screen still follows
+their chosen Daily or Hourly rotation. Studying a pack in Browse does not
+enable it for the widget. A pack detail action lets the learner add it to
+their existing rotation. Today and both widgets share one current item.
+Widget Reveal and Next operate on that item independently of each pack’s
+saved in-app lesson position.
+
+### Implementation and acceptance
+
+1. **Pilot the reader with existing data.** Add pack detail and study views
+   to Browse. Use bundled item order and show a single lesson for packs
+   without lesson metadata. In-app study includes every card in the chosen
+   lesson so a global widget difficulty setting cannot truncate an exchange.
+2. **Save progress by stable ID.** In `Shared/ProgressStore.swift`, track
+   studied item IDs and a resume item ID per pack. Reveal alone leaves the
+   bookmark on the current card. Count distinct completed cards so replaying
+   a lesson preserves its completion count. On a content update, intersect
+   progress with current IDs and fall back to the first unfinished card if
+   the bookmark disappeared.
+3. **Author the Korean path.** Add optional ordered lessons referencing
+   existing item IDs in `Shared/StudyPack.swift` and `tools/pack_tool.py`.
+   Validate that each item in a sectioned pack belongs to one lesson and
+   every reference resolves. Keep the existing Korean pack and item IDs.
+   Have a fluent reviewer check readings, translations and conversational
+   register, record sources in `Resources/CREDITS.md`, and run pack validation.
+4. **Verify both study speeds offline.** Start a lesson, reveal a card, quit,
+   and resume on that card. Finish multiple cards in one widget interval and
+   check the bookmark and count after relaunch. Advance the widget and verify
+   that returning to the lesson resumes at the saved card. Finish and revisit
+   a pack, switch between two packs, and open a legacy pack without lessons.
+
 ## Study packs (content)
 
 Schema and rules are enforced by `tools/pack_tool.py`; see its `--help` and
